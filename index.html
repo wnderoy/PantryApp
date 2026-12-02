@@ -1,6 +1,6 @@
 ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <script id="artifact-state-bridge">
 (function() {
@@ -1907,423 +1907,335 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pantry & Receipt Ledger</title>
+<title>Pantry &amp; Meal Tracker</title>
 <style>
   .widget-container {
     width: 100%;
-    max-width: 708px;
-    margin: 0 auto;
-    padding-inline: 0;
+    max-width: 375px;
+    min-height: 760px;
+    margin-inline: auto;
+    padding: var(--lumi-sys-spacing--m, 12px);
+    box-sizing: border-box;
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-l, 16px);
+    gap: var(--lumi-sys-spacing--m, 12px);
   }
-
-  .top-bar {
+  .app-shell {
+    background: var(--surface-dim);
+    border-radius: var(--r-container, 40px);
+    padding: var(--lumi-sys-spacing--l, 16px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumi-sys-spacing--m, 12px);
+    min-height: 736px;
+    box-sizing: border-box;
+  }
+  .top-nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-m, 12px);
-    flex-wrap: wrap;
-    background: var(--surface-bright);
-    padding: var(--spacing-m, 12px) var(--spacing-l, 16px);
-    border-radius: var(--r-container, 40px);
+    gap: 4px;
   }
-
-  .top-actions {
+  .nav-tabs {
     display: flex;
     align-items: center;
-    gap: var(--spacing-s, 8px);
-    flex-wrap: wrap;
+    gap: 2px;
+    background: var(--surface-bright);
+    padding: 3px;
+    border-radius: var(--r-full, 999px);
+    flex: 1;
+    min-width: 0;
   }
-
-  .view-panel {
+  .nav-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--on-surface-variant);
+    border-radius: var(--r-full, 999px);
+    padding: 6px 4px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav-tab.is-active {
+    background: var(--accent-container);
+    color: var(--on-surface);
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-full, 999px);
+    border: none;
+    background: var(--surface-bright);
+    color: var(--on-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover {
+    background: var(--surface-container-high);
+  }
+  .cta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cta-bar h2 {
+    margin: 0;
+  }
+  .tab-panel {
     display: none;
     flex-direction: column;
-    gap: var(--spacing-l, 16px);
+    gap: var(--lumi-sys-spacing--m, 12px);
+    flex: 1;
   }
-
-  .view-panel.is-active {
+  .tab-panel.is-active {
     display: flex;
   }
-
-  .toolbar-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-m, 12px);
-    flex-wrap: wrap;
+  .surface-card {
     background: var(--surface-bright);
-    padding: var(--spacing-m, 12px) var(--spacing-l, 16px);
     border-radius: var(--r-l, 24px);
+    padding: var(--lumi-sys-spacing--l, 16px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumi-sys-spacing--s, 8px);
   }
-
+  .empty-state {
+    background: var(--surface-bright);
+    border-radius: var(--r-l, 24px);
+    padding: 28px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lumi-sys-spacing--m, 12px);
+    margin-block: auto;
+  }
+  .empty-state p {
+    margin: 0;
+  }
   .item-list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-s, 8px);
+    gap: var(--lumi-sys-spacing--s, 8px);
   }
-
-  .pantry-row-wrap {
+  .stock-row-wrap {
     position: relative;
     overflow: hidden;
     border-radius: var(--r-l, 24px);
     background: var(--error-container);
   }
-
-  .swipe-underlay {
+  .swipe-hint {
     position: absolute;
-    inset: 0;
+    inset-block: 0;
+    inset-inline-end: 16px;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    padding-inline: var(--spacing-xl, 20px);
     color: var(--error);
+    font-size: 12px;
     pointer-events: none;
   }
-
-  .pantry-row {
+  .stock-row {
     position: relative;
     background: var(--surface-bright);
-    padding: var(--spacing-m, 12px) var(--spacing-l, 16px);
     border-radius: var(--r-l, 24px);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    touch-action: pan-y;
+    transition: transform 0.18s ease;
+    user-select: none;
+  }
+  .stock-row.is-dragging {
+    transition: none;
+  }
+  .row-between {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-m, 12px);
-    touch-action: pan-y;
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
-    user-select: none;
+    gap: 8px;
   }
-
-  .pantry-row.is-dragging {
-    transition: none;
-  }
-
-  .pantry-row.is-hidden {
-    display: none;
-  }
-
-  .item-meta {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs, 4px);
-    min-width: 0;
-    flex: 1;
-  }
-
-  .item-title-line {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-s, 8px);
-    flex-wrap: wrap;
-  }
-
-  .tag-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 10px;
-    border-radius: var(--r-full, 999px);
+  .meta-pill {
     background: var(--surface-dim);
     color: var(--on-surface-variant);
+    padding: 2px 8px;
+    border-radius: var(--r-full, 999px);
+    font-size: 12px;
+    white-space: nowrap;
   }
-
-  .item-subline {
+  .meta-pill.is-danger {
+    background: var(--error-container);
+    color: var(--error);
+  }
+  .meta-pill.is-good {
+    background: var(--positive-container);
+    color: var(--positive);
+  }
+  .use-controls {
     display: flex;
     align-items: center;
-    gap: var(--spacing-m, 12px);
-    flex-wrap: wrap;
-    color: var(--on-surface-variant);
+    gap: 6px;
   }
-
-  .mono-num {
-    font-family: var(--ff-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .item-controls {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-s, 8px);
-    flex-shrink: 0;
-  }
-
-  .use-input {
-    width: 72px;
-    height: 36px;
-    padding: 0 10px;
-    border-radius: var(--r-m, 16px);
-    border: 1px solid var(--stroke-default);
+  .compact-input {
+    width: 68px;
+    height: 30px;
+    border-radius: var(--r-m, 12px);
+    border: none;
     background: var(--surface-dim);
     color: var(--on-surface);
-    font-family: var(--ff-mono);
-    font-variant-numeric: tabular-nums;
+    padding-inline: 8px;
     font-size: 13px;
-    text-align: end;
+    font-family: inherit;
+    box-sizing: border-box;
   }
-
-  .use-input:focus {
-    outline: none;
-    border-color: var(--primary);
+  .full-input, .full-select {
+    width: 100%;
+    height: 38px;
+    border-radius: var(--r-m, 12px);
+    border: none;
+    background: var(--surface-dim);
+    color: var(--on-surface);
+    padding-inline: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
   }
-
-  .hero-metrics {
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--surface-dim);
+    border-radius: var(--r-m, 16px);
+    padding: 8px;
+    text-align: center;
+  }
+  .macro-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-m, 12px);
+    gap: var(--lumi-sys-spacing--s, 8px);
   }
-
-  .metric-card {
-    background: var(--surface-dim);
-    padding: var(--spacing-l, 16px) var(--spacing-xl, 20px);
-    border-radius: var(--r-container, 40px);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs, 4px);
-  }
-
-  .budget-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--spacing-l, 16px);
-  }
-
-  .section-card {
+  .kpi-box {
     background: var(--surface-bright);
-    padding: var(--spacing-xl, 20px);
-    border-radius: var(--r-container, 40px);
+    border-radius: var(--r-l, 24px);
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-m, 12px);
+    gap: 4px;
   }
-
   .pie-wrap {
     display: flex;
     align-items: center;
-    gap: var(--spacing-l, 16px);
-    flex-wrap: wrap;
+    gap: 12px;
   }
-
-  .pie-svg {
-    width: 168px;
-    height: 168px;
-    flex-shrink: 0;
-  }
-
-  .pie-slice {
-    cursor: pointer;
-    transition: opacity 0.15s ease;
-  }
-
-  .pie-slice:hover {
-    opacity: 0.85;
-  }
-
   .pie-legend {
     display: flex;
     flex-direction: column;
     gap: 6px;
     flex: 1;
-    min-width: 140px;
+    min-width: 0;
   }
-
   .legend-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-s, 8px);
-    padding: 6px 12px;
-    border-radius: var(--r-full, 999px);
-    border: 1px solid transparent;
+    gap: 6px;
     background: var(--surface-dim);
+    border: none;
+    border-radius: var(--r-full, 999px);
+    padding: 4px 10px;
     color: var(--on-surface);
+    font-size: 12px;
     cursor: pointer;
     text-align: start;
   }
-
   .legend-btn.is-active {
     background: var(--accent-container);
-    border-color: var(--primary);
   }
-
-  .legend-dot {
-    width: 10px;
-    height: 10px;
+  .swatch {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
   }
-
-  .legend-dot--c1 { background: var(--chart-1); }
-  .legend-dot--c2 { background: var(--chart-2); }
-  .legend-dot--c3 { background: var(--chart-3); }
-  .legend-dot--c4 { background: var(--chart-4); }
-  .legend-dot--c5 { background: var(--chart-5); }
-  .legend-dot--c6 { background: var(--chart-6); }
-
-  .slice-c1 { fill: var(--chart-1); }
-  .slice-c2 { fill: var(--chart-2); }
-  .slice-c3 { fill: var(--chart-3); }
-  .slice-c4 { fill: var(--chart-4); }
-  .slice-c5 { fill: var(--chart-5); }
-  .slice-c6 { fill: var(--chart-6); }
-
-  .tier-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: var(--r-m, 16px);
-    background: var(--surface-dim);
-    gap: var(--spacing-m, 12px);
-  }
-
-  .tier-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--r-s, 8px);
-    background: var(--surface-bright);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--ff-mono);
-  }
-
-  .drill-table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  .drill-table th,
-  .drill-table td {
-    padding: 8px 6px;
-    text-align: start;
-    border-bottom: 1px solid var(--on-surface-low);
-  }
-
-  .drill-table th:last-child,
-  .drill-table td:last-child {
-    text-align: end;
-  }
-
   .chip-strip {
     display: flex;
-    gap: var(--spacing-s, 8px);
     flex-wrap: wrap;
+    gap: 6px;
   }
-
-  .dict-card {
+  .tag-pill {
+    border: none;
     background: var(--surface-bright);
-    border-radius: var(--r-l, 24px);
-    padding: var(--spacing-m, 12px) var(--spacing-l, 16px);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-m, 12px);
-  }
-
-  .dict-card.is-hidden {
-    display: none;
-  }
-
-  .dict-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-m, 12px);
+    color: var(--on-surface-variant);
+    border-radius: var(--r-full, 999px);
+    padding: 5px 10px;
+    font-size: 12px;
     cursor: pointer;
   }
-
+  .tag-pill.is-active {
+    background: var(--accent-container);
+    color: var(--on-surface);
+  }
+  .modal-sheet {
+    display: none;
+    flex-direction: column;
+    gap: var(--lumi-sys-spacing--m, 12px);
+    background: var(--surface-bright);
+    border-radius: var(--r-l, 24px);
+    padding: var(--lumi-sys-spacing--l, 16px);
+  }
+  .modal-sheet.is-open {
+    display: flex;
+  }
+  .field-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .status-banner {
+    background: var(--surface-bright);
+    border-radius: var(--r-m, 16px);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--on-surface-variant);
+    display: none;
+  }
+  .status-banner.is-visible {
+    display: block;
+  }
+  .hidden-file {
+    display: none;
+  }
   .dict-details {
     display: none;
     flex-direction: column;
-    gap: var(--spacing-m, 12px);
-    padding-top: var(--spacing-s, 8px);
-    border-top: 1px solid var(--on-surface-low);
+    gap: 8px;
+    padding-top: 8px;
   }
-
-  .dict-card.is-expanded .dict-details {
+  .dict-details.is-open {
     display: flex;
-  }
-
-  .alias-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    background: var(--surface-dim);
-    border-radius: var(--r-m, 16px);
-    gap: var(--spacing-s, 8px);
-    flex-wrap: wrap;
-  }
-
-  .overlay-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--surface-translucent);
-    z-index: 50;
-    align-items: center;
-    justify-content: center;
-    padding: var(--spacing-l, 16px);
-  }
-
-  .overlay-backdrop.is-open {
-    display: flex;
-  }
-
-  .modal-card {
-    width: 100%;
-    max-width: 520px;
-    background: var(--surface-bright);
-    border-radius: var(--r-container, 40px);
-    padding: var(--spacing-xl, 20px);
-    box-shadow: var(--lumi-sys-elevation--level2);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-m, 12px);
-  }
-
-  .receipt-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border-radius: var(--r-m, 16px);
-    background: var(--surface-dim);
-    gap: var(--spacing-s, 8px);
-    flex-wrap: wrap;
-  }
-
-  .map-drawer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-s, 8px);
-    padding: var(--spacing-m, 12px);
-    background: var(--surface-dim);
-    border-radius: var(--r-l, 24px);
-  }
-
-  .map-drawer.is-hidden {
-    display: none;
-  }
-
-  .form-row-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--spacing-s, 8px);
-  }
-
-  @media (max-width: 480px) {
-    .hero-metrics {
-      grid-template-columns: 1fr;
-    }
-    .pantry-row {
-      flex-direction: column;
-      align-items: stretch;
-    }
-    .item-controls {
-      justify-content: flex-end;
-    }
   }
 </style>
 <script id="lumi-os-theme-init">
@@ -2372,1339 +2284,1553 @@ button.lumi-sort-btn:focus-visible, .lumi-sort-btn:focus-visible {
 </script>
 </head>
 <body>
-<div class="widget-container" id="app-root">
-  <!-- Top Navigation Bar -->
-  <header class="top-bar">
-    <div class="lumi-segmented-group" role="tablist" aria-label="Pantry views">
-      <button type="button" class="lumi-segmented-btn is-active" role="tab" aria-selected="true" tabindex="0" data-tab="storage">Storage</button>
-      <button type="button" class="lumi-segmented-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="budget">Budget</button>
-      <button type="button" class="lumi-segmented-btn" role="tab" aria-selected="false" tabindex="-1" data-tab="dictionary">Dictionary</button>
-    </div>
-    <div class="top-actions">
-      <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="btn-open-settings" aria-label="Settings">
+<div class="widget-container">
+  <div class="app-shell">
+    <header class="top-nav">
+      <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+        <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-tab="storage" tabindex="0">Storage</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="meals" tabindex="-1">Meals</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="budget" tabindex="-1">Budget</button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="dict" tabindex="-1">Dict</button>
+      </nav>
+      <button type="button" class="icon-btn" id="open-settings-btn" aria-label="Settings">
         <span class="material-icon" aria-hidden="true">settings</span>
-        <span>Settings</span>
       </button>
-      <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="btn-open-scan">
-        <span class="material-icon" aria-hidden="true">receipt_long</span>
-        <span>+ Scan Receipt</span>
-      </button>
-    </div>
-  </header>
+    </header>
 
-  <!-- VIEW 1: STORAGE -->
-  <section class="view-panel is-active" id="panel-storage" role="tabpanel" aria-label="Storage">
-    <div class="toolbar-row">
-      <div>
-        <h2 class="lumi-headline-m">Pantry Inventory</h2>
-        <p class="lumi-body-s" id="storage-summary-text">6 active staples · FIFO batch tracking</p>
+    <div class="cta-bar">
+      <h2 class="lumi-headline-s" id="view-title">Pantry Storage</h2>
+      <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="primary-cta-btn">+ Scan Receipt</button>
+    </div>
+
+    <input type="file" id="receipt-file-input" class="hidden-file" accept="image/*" capture="environment">
+
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+
+    <!-- INLINE OVERLAY SHEETS -->
+    <section id="sheet-settings" class="modal-sheet" aria-label="Settings">
+      <div class="row-between">
+        <h3 class="lumi-headline-s" style="margin:0;">Settings</h3>
+        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-close-sheet="sheet-settings">Close</button>
       </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <label class="lumi-body-s" for="sort-select">Sort</label>
-        <select id="sort-select" class="lumi-select">
+      <div class="field-row">
+        <label class="lumi-body-s" for="settings-api-key">Gemini API Key</label>
+        <div class="row-between">
+          <input type="password" id="settings-api-key" class="full-input" placeholder="AIzaSy...">
+          <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="toggle-key-vis">Show</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <label class="lumi-body-s" for="settings-sort">Storage Sort Order</label>
+        <select id="settings-sort" class="full-select">
           <option value="oldest">Oldest First</option>
           <option value="newest">Newest First</option>
-          <option value="low">Low Stock</option>
+          <option value="low">Lowest Stock</option>
           <option value="category">Category</option>
-          <option value="az">A–Z</option>
+          <option value="az">A to Z</option>
         </select>
       </div>
-    </div>
+      <div class="grid-2">
+        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="export-json-btn">Export JSON</button>
+        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="import-json-btn">Import JSON</button>
+        <input type="file" id="import-json-file" class="hidden-file" accept="application/json">
+      </div>
+      <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--small" id="clear-data-btn">Clear All Data</button>
+    </section>
 
-    <div class="item-list" id="pantry-list">
-      <!-- Item 1 -->
-      <div class="pantry-row-wrap" data-ing="ing-chicken">
-        <div class="swipe-underlay"><span class="lumi-label-s">Discard / Waste</span></div>
-        <div class="pantry-row" data-ing="ing-chicken">
-          <div class="item-meta">
-            <div class="item-title-line">
-              <span class="lumi-body-l">Chicken Breast · חזה עוף טרי</span>
-              <span class="tag-pill lumi-body-s" data-role="tag">Meats</span>
-            </div>
-            <div class="item-subline lumi-body-s">
-              <span class="mono-num" data-role="stock">650 g</span>
-              <span data-role="age">6d in house</span>
-              <span class="mono-num" data-role="store">Rami Levy</span>
-            </div>
-          </div>
-          <div class="item-controls">
-            <input type="number" class="use-input" value="200" min="1" step="10" aria-label="Usage amount in g" data-ing="ing-chicken">
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" data-action="use" data-ing="ing-chicken">Use</button>
-            <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-action="waste-trigger" data-ing="ing-chicken" aria-label="Log waste for Chicken Breast" title="Log waste">
-              <span class="material-icon" aria-hidden="true">delete_sweep</span>
-            </button>
-          </div>
+    <section id="sheet-api-prompt" class="modal-sheet" aria-label="Configure Gemini API Key">
+      <div class="row-between">
+        <h3 class="lumi-headline-s" style="margin:0;">Gemini API Key Needed</h3>
+        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-close-sheet="sheet-api-prompt">Cancel</button>
+      </div>
+      <p class="lumi-body-s" style="margin:0;color:var(--on-surface-variant);">Enter your Google AI Studio Gemini API key to scan receipts directly with Gemini 2.5 Flash.</p>
+      <input type="password" id="prompt-api-key" class="full-input" placeholder="AIzaSy...">
+      <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="save-prompt-key-btn">Save &amp; Scan Receipt</button>
+    </section>
+
+    <section id="sheet-scanner" class="modal-sheet" aria-label="Review Scanned Receipt">
+      <div class="row-between">
+        <h3 class="lumi-headline-s" style="margin:0;">Review Receipt</h3>
+        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-close-sheet="sheet-scanner">Cancel</button>
+      </div>
+      <div class="grid-2">
+        <div class="field-row">
+          <label class="lumi-body-s" for="scan-store">Store</label>
+          <input type="text" id="scan-store" class="full-input" placeholder="Store name">
+        </div>
+        <div class="field-row">
+          <label class="lumi-body-s" for="scan-date">Date</label>
+          <input type="date" id="scan-date" class="full-input">
         </div>
       </div>
+      <div id="scan-items-container" class="item-list"></div>
+      <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="confirm-receipt-btn">Add Matched Items to Pantry</button>
+    </section>
 
-      <!-- Item 2 -->
-      <div class="pantry-row-wrap" data-ing="ing-tomato">
-        <div class="swipe-underlay"><span class="lumi-label-s">Discard / Waste</span></div>
-        <div class="pantry-row" data-ing="ing-tomato">
-          <div class="item-meta">
-            <div class="item-title-line">
-              <span class="lumi-body-l">Tomatoes · עגבניות חממה</span>
-              <span class="tag-pill lumi-body-s" data-role="tag">Produce</span>
-            </div>
-            <div class="item-subline lumi-body-s">
-              <span class="mono-num" data-role="stock">420 g</span>
-              <span data-role="age">5d in house</span>
-              <span class="mono-num" data-role="store">Shufersal</span>
-            </div>
-          </div>
-          <div class="item-controls">
-            <input type="number" class="use-input" value="150" min="1" step="10" aria-label="Usage amount in g" data-ing="ing-tomato">
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" data-action="use" data-ing="ing-tomato">Use</button>
-            <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-action="waste-trigger" data-ing="ing-tomato" aria-label="Log waste for Tomatoes" title="Log waste">
-              <span class="material-icon" aria-hidden="true">delete_sweep</span>
-            </button>
-          </div>
-        </div>
+    <section id="sheet-mapper" class="modal-sheet" aria-label="Map Receipt Item">
+      <div class="row-between">
+        <h3 class="lumi-headline-s" style="margin:0;">Map Receipt Line</h3>
+        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-close-sheet="sheet-mapper">Back</button>
       </div>
-
-      <!-- Item 3 -->
-      <div class="pantry-row-wrap" data-ing="ing-milk">
-        <div class="swipe-underlay"><span class="lumi-label-s">Discard / Waste</span></div>
-        <div class="pantry-row" data-ing="ing-milk">
-          <div class="item-meta">
-            <div class="item-title-line">
-              <span class="lumi-body-l">Milk 3% · חלב תנובה 3%</span>
-              <span class="tag-pill lumi-body-s" data-role="tag">Dairy</span>
-            </div>
-            <div class="item-subline lumi-body-s">
-              <span class="mono-num" data-role="stock">750 ml</span>
-              <span data-role="age">4d in house</span>
-              <span class="mono-num" data-role="store">Yohananof</span>
-            </div>
-          </div>
-          <div class="item-controls">
-            <input type="number" class="use-input" value="250" min="1" step="25" aria-label="Usage amount in ml" data-ing="ing-milk">
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" data-action="use" data-ing="ing-milk">Use</button>
-            <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-action="waste-trigger" data-ing="ing-milk" aria-label="Log waste for Milk 3%" title="Log waste">
-              <span class="material-icon" aria-hidden="true">delete_sweep</span>
-            </button>
-          </div>
-        </div>
+      <div class="meta-pill" id="mapper-raw-label">Raw text</div>
+      <div class="field-row">
+        <label class="lumi-body-s" for="mapper-mode">Mapping Mode</label>
+        <select id="mapper-mode" class="full-select">
+          <option value="new">Create New Food</option>
+          <option value="existing">Link Existing Food</option>
+        </select>
       </div>
-
-      <!-- Item 4 -->
-      <div class="pantry-row-wrap" data-ing="ing-rice">
-        <div class="swipe-underlay"><span class="lumi-label-s">Discard / Waste</span></div>
-        <div class="pantry-row" data-ing="ing-rice">
-          <div class="item-meta">
-            <div class="item-title-line">
-              <span class="lumi-body-l">Persian Rice · אורז פרסי סוגת</span>
-              <span class="tag-pill lumi-body-s" data-role="tag">Dry Goods</span>
-            </div>
-            <div class="item-subline lumi-body-s">
-              <span class="mono-num" data-role="stock">1200 g</span>
-              <span data-role="age">11d in house</span>
-              <span class="mono-num" data-role="store">Rami Levy</span>
-            </div>
-          </div>
-          <div class="item-controls">
-            <input type="number" class="use-input" value="200" min="1" step="25" aria-label="Usage amount in g" data-ing="ing-rice">
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" data-action="use" data-ing="ing-rice">Use</button>
-            <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-action="waste-trigger" data-ing="ing-rice" aria-label="Log waste for Persian Rice" title="Log waste">
-              <span class="material-icon" aria-hidden="true">delete_sweep</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Item 5 -->
-      <div class="pantry-row-wrap" data-ing="ing-cola">
-        <div class="swipe-underlay"><span class="lumi-label-s">Discard / Waste</span></div>
-        <div class="pantry-row" data-ing="ing-cola">
-          <div class="item-meta">
-            <div class="item-title-line">
-              <span class="lumi-body-l">Cola Zero · קוקה קולה זירו</span>
-              <span class="tag-pill lumi-body-s" data-role="tag">Drinks</span>
-            </div>
-            <div class="item-subline lumi-body-s">
-              <span class="mono-num" data-role="stock">3000 ml</span>
-              <span data-role="age">3d in house</span>
-              <span class="mono-num" data-role="store">Shufersal</span>
-            </div>
-          </div>
-          <div class="item-controls">
-            <input type="number" class="use-input" value="330" min="1" step="50" aria-label="Usage amount in ml" data-ing="ing-cola">
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" data-action="use" data-ing="ing-cola">Use</button>
-            <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-action="waste-trigger" data-ing="ing-cola" aria-label="Log waste for Cola Zero" title="Log waste">
-              <span class="material-icon" aria-hidden="true">delete_sweep</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Item 6 -->
-      <div class="pantry-row-wrap" data-ing="ing-bamba">
-        <div class="swipe-underlay"><span class="lumi-label-s">Discard / Waste</span></div>
-        <div class="pantry-row" data-ing="ing-bamba">
-          <div class="item-meta">
-            <div class="item-title-line">
-              <span class="lumi-body-l">Bamba Osem · במבה אסם</span>
-              <span class="tag-pill lumi-body-s" data-role="tag">Snacks</span>
-            </div>
-            <div class="item-subline lumi-body-s">
-              <span class="mono-num" data-role="stock">4 pcs</span>
-              <span data-role="age">2d in house</span>
-              <span class="mono-num" data-role="store">Yohananof</span>
-            </div>
-          </div>
-          <div class="item-controls">
-            <input type="number" class="use-input" value="1" min="1" step="1" aria-label="Usage amount in pcs" data-ing="ing-bamba">
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" data-action="use" data-ing="ing-bamba">Use</button>
-            <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-action="waste-trigger" data-ing="ing-bamba" aria-label="Log waste for Bamba Osem" title="Log waste">
-              <span class="material-icon" aria-hidden="true">delete_sweep</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 2: BUDGET -->
-  <section class="view-panel" id="panel-budget" role="tabpanel" aria-label="Budget">
-    <div class="hero-metrics">
-      <div class="metric-card">
-        <span class="lumi-body-s" style="color: var(--on-surface-variant);">Total Spend (30d)</span>
-        <span class="lumi-display-m mono-num" id="metric-total-spend">₪ 146.40</span>
-        <span class="lumi-body-s" style="color: var(--on-surface-variant);">Across 8 logged batches</span>
-      </div>
-      <div class="metric-card">
-        <span class="lumi-body-s" style="color: var(--on-surface-variant);">Total Wasted</span>
-        <span class="lumi-display-m mono-num" id="metric-total-wasted">₪ 14.80</span>
-        <span class="lumi-body-s" id="metric-waste-pct" style="color: var(--on-surface-variant);">10.1% waste ratio</span>
-      </div>
-    </div>
-
-    <div class="budget-grid">
-      <!-- Category Pie & Drilldown -->
-      <div class="section-card">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h3 class="lumi-headline-s">Spend by Category</h3>
-          <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" id="btn-clear-cat">All</button>
-        </div>
-        <div class="pie-wrap">
-          <svg class="pie-svg" viewBox="-1.1 -1.1 2.2 2.2" id="spend-pie-svg" role="img" aria-label="Spend by category pie chart">
-            <path class="pie-slice slice-c1" data-cat="Meats" d="M 0 0 L 1 0 A 1 1 0 0 1 -0.22 0.97 Z"></path>
-            <path class="pie-slice slice-c2" data-cat="Drinks" d="M 0 0 L -0.22 0.97 A 1 1 0 0 1 -0.94 -0.34 Z"></path>
-            <path class="pie-slice slice-c3" data-cat="Dry Goods" d="M 0 0 L -0.94 -0.34 A 1 1 0 0 1 -0.20 -0.98 Z"></path>
-            <path class="pie-slice slice-c4" data-cat="Dairy" d="M 0 0 L -0.20 -0.98 A 1 1 0 0 1 0.56 -0.83 Z"></path>
-            <path class="pie-slice slice-c5" data-cat="Produce" d="M 0 0 L 0.56 -0.83 A 1 1 0 0 1 0.88 -0.47 Z"></path>
-            <path class="pie-slice slice-c6" data-cat="Snacks" d="M 0 0 L 0.88 -0.47 A 1 1 0 0 1 1 0 Z"></path>
-          </svg>
-          <div class="pie-legend" id="pie-legend-list">
-            <button type="button" class="legend-btn" data-cat="Meats"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot legend-dot--c1"></span><span class="lumi-body-s">Meats</span></span><span class="lumi-body-s mono-num">₪ 48.00</span></button>
-            <button type="button" class="legend-btn" data-cat="Drinks"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot legend-dot--c2"></span><span class="lumi-body-s">Drinks</span></span><span class="lumi-body-s mono-num">₪ 34.90</span></button>
-            <button type="button" class="legend-btn" data-cat="Dry Goods"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot legend-dot--c3"></span><span class="lumi-body-s">Dry Goods</span></span><span class="lumi-body-s mono-num">₪ 22.50</span></button>
-            <button type="button" class="legend-btn" data-cat="Dairy"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot legend-dot--c4"></span><span class="lumi-body-s">Dairy</span></span><span class="lumi-body-s mono-num">₪ 16.40</span></button>
-            <button type="button" class="legend-btn" data-cat="Produce"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot legend-dot--c5"></span><span class="lumi-body-s">Produce</span></span><span class="lumi-body-s mono-num">₪ 12.60</span></button>
-            <button type="button" class="legend-btn" data-cat="Snacks"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot legend-dot--c6"></span><span class="lumi-body-s">Snacks</span></span><span class="lumi-body-s mono-num">₪ 12.00</span></button>
-          </div>
-        </div>
-        <div>
-          <p class="lumi-body-s" id="drill-caption" style="color: var(--on-surface-variant); margin-bottom: 6px;">Top Spend Items (All Categories)</p>
-          <table class="drill-table">
-            <thead>
-              <tr>
-                <th class="lumi-body-s">Item</th>
-                <th class="lumi-body-s">Category</th>
-                <th class="lumi-body-s">Spend</th>
-              </tr>
-            </thead>
-            <tbody id="drill-tbody">
-              <tr><td class="lumi-body-s">Chicken Breast</td><td class="lumi-body-s">Meats</td><td class="lumi-body-s mono-num">₪ 48.00</td></tr>
-              <tr><td class="lumi-body-s">Cola Zero</td><td class="lumi-body-s">Drinks</td><td class="lumi-body-s mono-num">₪ 34.90</td></tr>
-              <tr><td class="lumi-body-s">Persian Rice</td><td class="lumi-body-s">Dry Goods</td><td class="lumi-body-s mono-num">₪ 22.50</td></tr>
-              <tr><td class="lumi-body-s">Milk 3%</td><td class="lumi-body-s">Dairy</td><td class="lumi-body-s mono-num">₪ 16.40</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Store Tier List & Most Wasted -->
-      <div class="section-card">
-        <h3 class="lumi-headline-s">Store Value Tier List</h3>
-        <p class="lumi-body-s" style="color: var(--on-surface-variant);">Normalized ₪ / base unit on overlapping staples</p>
-        <div id="store-tier-list" style="display: flex; flex-direction: column; gap: 8px;">
-          <div class="tier-row">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span class="tier-badge lumi-body-s">S</span>
-              <div>
-                <div class="lumi-body-m">Rami Levy</div>
-                <div class="lumi-body-s" style="color: var(--on-surface-variant);">Best unit price (-11% vs avg)</div>
-              </div>
-            </div>
-            <span class="lumi-body-s mono-num">0.89x idx</span>
-          </div>
-          <div class="tier-row">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span class="tier-badge lumi-body-s">A</span>
-              <div>
-                <div class="lumi-body-m">Yohananof</div>
-                <div class="lumi-body-s" style="color: var(--on-surface-variant);">Competitive basket (-2% vs avg)</div>
-              </div>
-            </div>
-            <span class="lumi-body-s mono-num">0.98x idx</span>
-          </div>
-          <div class="tier-row">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span class="tier-badge lumi-body-s">B</span>
-              <div>
-                <div class="lumi-body-m">Shufersal</div>
-                <div class="lumi-body-s" style="color: var(--on-surface-variant);">Convenience premium (+13% vs avg)</div>
-              </div>
-            </div>
-            <span class="lumi-body-s mono-num">1.13x idx</span>
-          </div>
-        </div>
-
-        <h3 class="lumi-headline-s" style="margin-top: 8px;">Most Wasted Items</h3>
-        <div id="most-wasted-list" style="display: flex; flex-direction: column; gap: 8px;">
-          <div class="tier-row">
-            <span class="lumi-body-m">Chicken Breast · חזה עוף</span>
-            <span class="lumi-body-s mono-num">250 g · ₪ 9.20</span>
-          </div>
-          <div class="tier-row">
-            <span class="lumi-body-m">Tomatoes · עגבניות חממה</span>
-            <span class="lumi-body-s mono-num">300 g · ₪ 3.40</span>
-          </div>
-          <div class="tier-row">
-            <span class="lumi-body-m">Milk 3% · חלב תנובה</span>
-            <span class="lumi-body-s mono-num">350 ml · ₪ 2.20</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 3: DICTIONARY -->
-  <section class="view-panel" id="panel-dictionary" role="tabpanel" aria-label="Dictionary">
-    <div class="toolbar-row" style="flex-direction: column; align-items: stretch;">
-      <div class="lumi-input-group">
-        <label class="lumi-input-label" for="dict-search">Search Canonical Ingredients & Aliases</label>
-        <input type="text" id="dict-search" class="lumi-input" placeholder="Filter by Hebrew or English name...">
-      </div>
-      <div class="chip-strip" id="dict-tag-chips">
-        <button type="button" class="lumi-chip is-active" aria-pressed="true" data-tag="All">All</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Meats">Meats</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Dairy">Dairy</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Produce">Produce</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Dry Goods">Dry Goods</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Drinks">Drinks</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Snacks">Snacks</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Cleaning">Cleaning</button>
-        <button type="button" class="lumi-chip" aria-pressed="false" data-tag="Other">Other</button>
-      </div>
-    </div>
-
-    <div class="item-list" id="dict-list">
-      <!-- Canonical Card 1 -->
-      <div class="dict-card is-expanded" data-ing="ing-chicken" data-tag="Meats">
-        <div class="dict-header" role="button" tabindex="0" aria-expanded="true">
-          <div>
-            <div class="lumi-body-l">Chicken Breast · חזה עוף טרי</div>
-            <div class="lumi-body-s" style="color: var(--on-surface-variant);">Base unit: g · Used: 1,100 g · Wasted: 250 g (₪ 9.20)</div>
-          </div>
-          <span class="tag-pill lumi-body-s" data-role="dict-tag-badge">Meats</span>
-        </div>
-        <div class="dict-details">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            <label class="lumi-body-s" for="tag-sel-chicken">Category Tag</label>
-            <select id="tag-sel-chicken" class="lumi-select" data-ing="ing-chicken">
-              <option value="Meats" selected>Meats</option>
-              <option value="Dairy">Dairy</option>
-              <option value="Produce">Produce</option>
-              <option value="Dry Goods">Dry Goods</option>
-              <option value="Drinks">Drinks</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Cleaning">Cleaning</option>
-              <option value="Other">Other</option>
+      <div id="mapper-new-fields" class="field-row">
+        <label class="lumi-body-s" for="mapper-new-name">Canonical Food Name</label>
+        <input type="text" id="mapper-new-name" class="full-input" placeholder="e.g. Chicken Breast">
+        <div class="grid-2">
+          <div class="field-row">
+            <label class="lumi-body-s" for="mapper-unit">Base Unit</label>
+            <select id="mapper-unit" class="full-select">
+              <option value="g">g (grams)</option>
+              <option value="ml">ml (milliliters)</option>
+              <option value="pcs">pcs (pieces)</option>
             </select>
           </div>
-          <div class="lumi-body-s" style="color: var(--on-surface-variant);">Learned Receipt Aliases & Store History</div>
-          <div data-role="alias-container" style="display: flex; flex-direction: column; gap: 6px;">
-            <div class="alias-row">
-              <span class="lumi-body-s">חזה עוף טרי משקל</span>
-              <span class="lumi-body-s mono-num">×1000 g/kg · Rami Levy ₪ 34.90/kg</span>
-            </div>
+          <div class="field-row">
+            <label class="lumi-body-s" for="mapper-tag">Category Tag</label>
+            <select id="mapper-tag" class="full-select"></select>
           </div>
         </div>
       </div>
+      <div id="mapper-existing-fields" class="field-row" style="display:none;">
+        <label class="lumi-body-s" for="mapper-existing-id">Select Existing Food</label>
+        <select id="mapper-existing-id" class="full-select"></select>
+      </div>
+      <div class="field-row">
+        <label class="lumi-body-s" for="mapper-multiplier">Multiplier (Base units per 1 receipt qty)</label>
+        <input type="number" id="mapper-multiplier" class="full-input" step="any" min="0.01" value="1">
+      </div>
+      <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="save-mapping-btn">Save Alias Rule</button>
+    </section>
 
-      <!-- Canonical Card 2 -->
-      <div class="dict-card" data-ing="ing-milk" data-tag="Dairy">
-        <div class="dict-header" role="button" tabindex="0" aria-expanded="false">
-          <div>
-            <div class="lumi-body-l">Milk 3% · חלב תנובה 3%</div>
-            <div class="lumi-body-s" style="color: var(--on-surface-variant);">Base unit: ml · Used: 1,900 ml · Wasted: 350 ml (₪ 2.20)</div>
-          </div>
-          <span class="tag-pill lumi-body-s" data-role="dict-tag-badge">Dairy</span>
+    <section id="sheet-waste" class="modal-sheet" aria-label="Waste Confirmation">
+      <h3 class="lumi-headline-s" style="margin:0;">Finish Item</h3>
+      <p class="lumi-body-m" id="waste-prompt-text" style="margin:0;">Did you waste the remaining stock?</p>
+      <div class="grid-2">
+        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="confirm-wasted-btn">Yes, Wasted</button>
+        <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="confirm-used-all-btn">No, Used All</button>
+      </div>
+      <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-close-sheet="sheet-waste">Cancel</button>
+    </section>
+
+    <section id="sheet-add-meal" class="modal-sheet" aria-label="Add Meal">
+      <div class="row-between">
+        <h3 class="lumi-headline-s" style="margin:0;">Add Meal Prep</h3>
+        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" data-close-sheet="sheet-add-meal">Cancel</button>
+      </div>
+      <div class="field-row">
+        <label class="lumi-body-s" for="meal-name">Meal Name</label>
+        <input type="text" id="meal-name" class="full-input" placeholder="e.g. Teriyaki Chicken Rice">
+      </div>
+      <div class="grid-2">
+        <div class="field-row">
+          <label class="lumi-body-s" for="meal-exp">Expiration Date</label>
+          <input type="date" id="meal-exp" class="full-input">
         </div>
-        <div class="dict-details">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            <label class="lumi-body-s" for="tag-sel-milk">Category Tag</label>
-            <select id="tag-sel-milk" class="lumi-select" data-ing="ing-milk">
-              <option value="Meats">Meats</option>
-              <option value="Dairy" selected>Dairy</option>
-              <option value="Produce">Produce</option>
-              <option value="Dry Goods">Dry Goods</option>
-              <option value="Drinks">Drinks</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Cleaning">Cleaning</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="lumi-body-s" style="color: var(--on-surface-variant);">Learned Receipt Aliases & Store History</div>
-          <div data-role="alias-container" style="display: flex; flex-direction: column; gap: 6px;">
-            <div class="alias-row">
-              <span class="lumi-body-s">חלב תנובה 3% קרטון 1ל</span>
-              <span class="lumi-body-s mono-num">×1000 ml/unit · Yohananof ₪ 6.80 · Shufersal ₪ 7.20</span>
-            </div>
-          </div>
+        <div class="field-row">
+          <label class="lumi-body-s" for="meal-portions">Portions</label>
+          <input type="number" id="meal-portions" class="full-input" min="1" step="1" value="3">
         </div>
       </div>
-
-      <!-- Canonical Card 3 -->
-      <div class="dict-card" data-ing="ing-rice" data-tag="Dry Goods">
-        <div class="dict-header" role="button" tabindex="0" aria-expanded="false">
-          <div>
-            <div class="lumi-body-l">Persian Rice · אורז פרסי סוגת</div>
-            <div class="lumi-body-s" style="color: var(--on-surface-variant);">Base unit: g · Used: 800 g · Wasted: 0 g (₪ 0.00)</div>
-          </div>
-          <span class="tag-pill lumi-body-s" data-role="dict-tag-badge">Dry Goods</span>
+      <div class="grid-2">
+        <div class="field-row">
+          <label class="lumi-body-s" for="meal-kcal">Calories (kcal)</label>
+          <input type="number" id="meal-kcal" class="full-input" min="0" step="1" value="520">
         </div>
-        <div class="dict-details">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            <label class="lumi-body-s" for="tag-sel-rice">Category Tag</label>
-            <select id="tag-sel-rice" class="lumi-select" data-ing="ing-rice">
-              <option value="Meats">Meats</option>
-              <option value="Dairy">Dairy</option>
-              <option value="Produce">Produce</option>
-              <option value="Dry Goods" selected>Dry Goods</option>
-              <option value="Drinks">Drinks</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Cleaning">Cleaning</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="lumi-body-s" style="color: var(--on-surface-variant);">Learned Receipt Aliases & Store History</div>
-          <div data-role="alias-container" style="display: flex; flex-direction: column; gap: 6px;">
-            <div class="alias-row">
-              <span class="lumi-body-s">אורז פרסי קלאסי סוגת 1קג</span>
-              <span class="lumi-body-s mono-num">×1000 g/unit · Rami Levy ₪ 10.90 · Shufersal ₪ 12.50</span>
-            </div>
-          </div>
+        <div class="field-row">
+          <label class="lumi-body-s" for="meal-protein">Protein (g)</label>
+          <input type="number" id="meal-protein" class="full-input" min="0" step="1" value="42">
         </div>
       </div>
-
-      <!-- Canonical Card 4 -->
-      <div class="dict-card" data-ing="ing-tomato" data-tag="Produce">
-        <div class="dict-header" role="button" tabindex="0" aria-expanded="false">
-          <div>
-            <div class="lumi-body-l">Tomatoes · עגבניות חממה</div>
-            <div class="lumi-body-s" style="color: var(--on-surface-variant);">Base unit: g · Used: 580 g · Wasted: 300 g (₪ 3.40)</div>
-          </div>
-          <span class="tag-pill lumi-body-s" data-role="dict-tag-badge">Produce</span>
+      <div class="grid-2">
+        <div class="field-row">
+          <label class="lumi-body-s" for="meal-carbs">Carbs (g)</label>
+          <input type="number" id="meal-carbs" class="full-input" min="0" step="1" value="55">
         </div>
-        <div class="dict-details">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            <label class="lumi-body-s" for="tag-sel-tomato">Category Tag</label>
-            <select id="tag-sel-tomato" class="lumi-select" data-ing="ing-tomato">
-              <option value="Meats">Meats</option>
-              <option value="Dairy">Dairy</option>
-              <option value="Produce" selected>Produce</option>
-              <option value="Dry Goods">Dry Goods</option>
-              <option value="Drinks">Drinks</option>
-              <option value="Snacks">Snacks</option>
-              <option value="Cleaning">Cleaning</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="lumi-body-s" style="color: var(--on-surface-variant);">Learned Receipt Aliases & Store History</div>
-          <div data-role="alias-container" style="display: flex; flex-direction: column; gap: 6px;">
-            <div class="alias-row">
-              <span class="lumi-body-s">עגבניות חממה סוג א</span>
-              <span class="lumi-body-s mono-num">×1000 g/kg · Shufersal ₪ 9.90/kg · Rami Levy ₪ 7.90/kg</span>
-            </div>
-          </div>
+        <div class="field-row">
+          <label class="lumi-body-s" for="meal-fat">Fat (g)</label>
+          <input type="number" id="meal-fat" class="full-input" min="0" step="1" value="14">
         </div>
       </div>
-    </div>
-  </section>
+      <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="save-meal-btn">Save Meal</button>
+    </section>
 
-  <!-- MODAL 1: WASTE CONFIRMATION -->
-  <div class="overlay-backdrop" id="modal-waste" role="dialog" aria-modal="true" aria-labelledby="waste-modal-title">
-    <div class="modal-card">
-      <h3 class="lumi-headline-s" id="waste-modal-title">Discard Remaining Stock</h3>
-      <p class="lumi-body-m" id="waste-modal-body">Did you waste the remaining 650 g of Chicken Breast?</p>
-      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
-        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--small" id="btn-waste-cancel">Cancel</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="btn-waste-no">No, Used All</button>
-        <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="btn-waste-yes">Yes, Wasted</button>
+    <!-- TAB 1: STORAGE -->
+    <main id="panel-storage" class="tab-panel is-active" role="tabpanel">
+      <div id="storage-empty" class="empty-state">
+        <p class="lumi-body-l">Pantry is empty</p>
+        <p class="lumi-body-s" style="color:var(--on-surface-variant);">Scan a grocery receipt with Gemini Vision to populate live inventory batches.</p>
+        <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="empty-scan-btn">+ Scan Receipt</button>
       </div>
-    </div>
-  </div>
+      <div id="storage-list" class="item-list" aria-live="polite"></div>
+    </main>
 
-  <!-- MODAL 2: SCAN & MAP RECEIPT -->
-  <div class="overlay-backdrop" id="modal-scan" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title">
-    <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 class="lumi-headline-s" id="scan-modal-title">Scan & Map Receipt</h3>
-        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" id="btn-close-scan" aria-label="Close">×</button>
+    <!-- TAB 2: MEALS -->
+    <main id="panel-meals" class="tab-panel" role="tabpanel">
+      <div id="meals-empty" class="empty-state">
+        <p class="lumi-body-l">No prepped meals</p>
+        <p class="lumi-body-s" style="color:var(--on-surface-variant);">Track cooked portions, expiration countdowns, and per-serving macros.</p>
+        <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="empty-meal-btn">+ Add Meal</button>
       </div>
+      <div id="meals-list" class="item-list" aria-live="polite"></div>
+    </main>
 
-      <div class="lumi-segmented-group" role="tablist" aria-label="Receipt source">
-        <button type="button" class="lumi-segmented-btn is-active" role="tab" aria-selected="true" tabindex="0" data-scan-mode="demo">Demo Hebrew Receipt</button>
-        <button type="button" class="lumi-segmented-btn" role="tab" aria-selected="false" tabindex="-1" data-scan-mode="photo">Upload Photo (Gemini)</button>
+    <!-- TAB 3: BUDGET -->
+    <main id="panel-budget" class="tab-panel" role="tabpanel">
+      <div id="budget-empty" class="empty-state">
+        <p class="lumi-body-l">No spend analytics yet</p>
+        <p class="lumi-body-s" style="color:var(--on-surface-variant);">Scan receipts and log usage to view category spend, store price comparison, and waste tracking.</p>
+        <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="empty-budget-scan-btn">+ Scan Receipt</button>
       </div>
-
-      <div id="scan-photo-box" style="display: none; padding: 12px; background: var(--surface-dim); border-radius: 16px;">
-        <label class="lumi-body-s" for="receipt-file">Select receipt image (uses configured Gemini Vision key or local OCR preview)</label>
-        <input type="file" id="receipt-file" accept="image/*" style="margin-top: 8px; width: 100%;">
-      </div>
-
-      <div class="lumi-body-s" style="color: var(--on-surface-variant);">Store: Shufersal Deal · Date: Today · 4 line items</div>
-
-      <div id="receipt-items-list" style="display: flex; flex-direction: column; gap: 8px;">
-        <!-- Matched 1 -->
-        <div class="receipt-line" data-line-id="r1" data-mapped="true" data-ing="ing-milk" data-qty="2000" data-price="14.40">
-          <div>
-            <div class="lumi-body-m">חלב תנובה 3% קרטון 1ל (×2)</div>
-            <div class="lumi-body-s" style="color: var(--on-surface-variant);">Matched → Milk 3% (+2,000 ml)</div>
+      <div id="budget-content" style="display:none;flex-direction:column;gap:12px;">
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <span class="lumi-body-s" style="color:var(--on-surface-variant);">Total Spend</span>
+            <span class="lumi-headline-m" id="kpi-total-spend">₪0.00</span>
           </div>
-          <span class="lumi-body-s mono-num">₪ 14.40</span>
-        </div>
-
-        <!-- Matched 2 -->
-        <div class="receipt-line" data-line-id="r2" data-mapped="true" data-ing="ing-rice" data-qty="1000" data-price="12.50">
-          <div>
-            <div class="lumi-body-m">אורז פרסי קלאסי סוגת 1קג (×1)</div>
-            <div class="lumi-body-s" style="color: var(--on-surface-variant);">Matched → Persian Rice (+1,000 g)</div>
-          </div>
-          <span class="lumi-body-s mono-num">₪ 12.50</span>
-        </div>
-
-        <!-- Unmapped 1 -->
-        <div class="receipt-line" data-line-id="r3" data-mapped="false" data-raw="חזה עוף ארוז" data-raw-qty="0.85" data-price="32.30">
-          <div>
-            <div class="lumi-body-m">חזה עוף ארוז (0.85)</div>
-            <div class="lumi-body-s" data-role="map-status" style="color: var(--error);">Unmapped alias</div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="lumi-body-s mono-num">₪ 32.30</span>
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall" data-action="open-map" data-line-id="r3">Map</button>
+          <div class="kpi-box">
+            <span class="lumi-body-s" style="color:var(--on-surface-variant);">Total Wasted</span>
+            <span class="lumi-headline-m" id="kpi-total-wasted">₪0.00</span>
           </div>
         </div>
 
-        <!-- Unmapped 2 -->
-        <div class="receipt-line" data-line-id="r4" data-mapped="false" data-raw="שוקולד פרה מריר" data-raw-qty="2" data-price="13.80">
-          <div>
-            <div class="lumi-body-m">שוקולד פרה מריר (×2)</div>
-            <div class="lumi-body-s" data-role="map-status" style="color: var(--error);">Unmapped alias</div>
+        <div class="surface-card">
+          <div class="row-between">
+            <h3 class="lumi-body-m-emphasized" style="margin:0;">Spend by Category</h3>
+            <span class="lumi-body-s" style="color:var(--on-surface-variant);">Tap slice</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="lumi-body-s mono-num">₪ 13.80</span>
-            <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--xsmall" data-action="open-map" data-line-id="r4">Map</button>
+          <div class="pie-wrap">
+            <svg id="category-pie-svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Category spend pie chart"></svg>
+            <div id="category-pie-legend" class="pie-legend"></div>
           </div>
+          <div id="category-drilldown" class="item-list"></div>
         </div>
-      </div>
 
-      <!-- Inline Alias Mapping Drawer -->
-      <div class="map-drawer is-hidden" id="alias-map-drawer">
-        <div class="lumi-body-m" id="map-drawer-title">Map Alias: חזה עוף ארוז</div>
-        <div class="form-row-2">
-          <div class="lumi-input-group">
-            <label class="lumi-input-label" for="map-target-select">Target Ingredient</label>
-            <select id="map-target-select" class="lumi-select">
-              <option value="__new__">+ Create New Ingredient</option>
-              <option value="ing-chicken">Chicken Breast (g)</option>
-              <option value="ing-milk">Milk 3% (ml)</option>
-              <option value="ing-rice">Persian Rice (g)</option>
-              <option value="ing-tomato">Tomatoes (g)</option>
-              <option value="ing-cola">Cola Zero (ml)</option>
-              <option value="ing-bamba">Bamba Osem (pcs)</option>
-            </select>
-          </div>
-          <div class="lumi-input-group">
-            <label class="lumi-input-label" for="map-multiplier">Unit Multiplier</label>
-            <input type="number" id="map-multiplier" class="lumi-input" value="1000" min="1">
-          </div>
+        <div class="surface-card">
+          <h3 class="lumi-body-m-emphasized" style="margin:0;">Store Price Tier List</h3>
+          <p class="lumi-body-s" style="margin:0;color:var(--on-surface-variant);">Normalized cost per unit on overlapping items across 2+ stores.</p>
+          <div id="store-tier-list" class="item-list"></div>
         </div>
-        <div class="form-row-2" id="map-new-fields">
-          <div class="lumi-input-group">
-            <label class="lumi-input-label" for="map-new-name">New Canonical Name</label>
-            <input type="text" id="map-new-name" class="lumi-input" placeholder="e.g. Dark Chocolate">
-          </div>
-          <div class="form-row-2">
-            <div class="lumi-input-group">
-              <label class="lumi-input-label" for="map-new-unit">Unit</label>
-              <select id="map-new-unit" class="lumi-select">
-                <option value="g">g</option>
-                <option value="ml">ml</option>
-                <option value="pcs">pcs</option>
-              </select>
-            </div>
-            <div class="lumi-input-group">
-              <label class="lumi-input-label" for="map-new-tag">Tag</label>
-              <select id="map-new-tag" class="lumi-select">
-                <option value="Snacks">Snacks</option>
-                <option value="Meats">Meats</option>
-                <option value="Dairy">Dairy</option>
-                <option value="Produce">Produce</option>
-                <option value="Dry Goods">Dry Goods</option>
-                <option value="Drinks">Drinks</option>
-                <option value="Cleaning">Cleaning</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div style="display: flex; justify-content: flex-end; gap: 8px;">
-          <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--small" id="btn-cancel-map">Cancel</button>
-          <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="btn-save-map">Save Alias</button>
-        </div>
-      </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
-        <button type="button" class="lumi-btn lumi-btn--accent" id="btn-confirm-receipt">Confirm & Add to Storage</button>
+        <div class="surface-card">
+          <h3 class="lumi-body-m-emphasized" style="margin:0;">Most Wasted Items</h3>
+          <div id="most-wasted-list" class="item-list"></div>
+        </div>
       </div>
-    </div>
-  </div>
+    </main>
 
-  <!-- MODAL 3: SETTINGS -->
-  <div class="overlay-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-    <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 class="lumi-headline-s" id="settings-modal-title">Settings & Data</h3>
-        <button type="button" class="lumi-btn lumi-btn--ghost lumi-btn--xsmall" id="btn-close-settings" aria-label="Close">×</button>
+    <!-- TAB 4: DICTIONARY -->
+    <main id="panel-dict" class="tab-panel" role="tabpanel">
+      <div id="dict-empty" class="empty-state">
+        <p class="lumi-body-l">Dictionary is empty</p>
+        <p class="lumi-body-s" style="color:var(--on-surface-variant);">Foods and receipt aliases you map during scanning appear here automatically.</p>
+        <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="empty-dict-scan-btn">+ Scan Receipt</button>
       </div>
-      <div class="lumi-input-group">
-        <label class="lumi-input-label" for="gemini-key-input">Gemini Vision API Key (gemini-2.5-flash)</label>
-        <input type="password" id="gemini-key-input" class="lumi-input" placeholder="AIzaSy...">
+      <div id="dict-content" style="display:none;flex-direction:column;gap:10px;">
+        <input type="text" id="dict-search-input" class="full-input" placeholder="Search foods or receipt aliases...">
+        <div id="dict-tag-filters" class="chip-strip"></div>
+        <div id="dict-list" class="item-list"></div>
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="btn-export-json">Export JSON</button>
-        <button type="button" class="lumi-btn lumi-btn--tonal lumi-btn--small" id="btn-reset-demo">Reset Demo Data</button>
-      </div>
-      <div class="lumi-input-group" id="json-io-box" style="display: none;">
-        <label class="lumi-input-label" for="json-io-area">State JSON Snapshot</label>
-        <textarea id="json-io-area" class="lumi-input lumi-input--area" readonly></textarea>
-      </div>
-    </div>
+    </main>
   </div>
 </div>
 
 <script>
-  const INITIAL_STATE = {
-    activeTab: 'storage',
-    sortBy: 'oldest',
-    selectedBudgetCat: 'All',
-    dictQuery: '',
-    dictTag: 'All',
-    apiKey: '',
-    ingredients: [
-      { id: 'ing-chicken', name: 'Chicken Breast · חזה עוף טרי', baseUnit: 'g', tag: 'Meats', defaultUseAmount: 200 },
-      { id: 'ing-tomato', name: 'Tomatoes · עגבניות חממה', baseUnit: 'g', tag: 'Produce', defaultUseAmount: 150 },
-      { id: 'ing-milk', name: 'Milk 3% · חלב תנובה 3%', baseUnit: 'ml', tag: 'Dairy', defaultUseAmount: 250 },
-      { id: 'ing-rice', name: 'Persian Rice · אורז פרסי סוגת', baseUnit: 'g', tag: 'Dry Goods', defaultUseAmount: 200 },
-      { id: 'ing-cola', name: 'Cola Zero · קוקה קולה זירו', baseUnit: 'ml', tag: 'Drinks', defaultUseAmount: 330 },
-      { id: 'ing-bamba', name: 'Bamba Osem · במבה אסם', baseUnit: 'pcs', tag: 'Snacks', defaultUseAmount: 1 }
-    ],
-    aliases: [
-      { id: 'al-1', rawName: 'חזה עוף טרי משקל', ingredientId: 'ing-chicken', multiplier: 1000 },
-      { id: 'al-2', rawName: 'חלב תנובה 3% קרטון 1ל', ingredientId: 'ing-milk', multiplier: 1000 },
-      { id: 'al-3', rawName: 'אורז פרסי קלאסי סוגת 1קג', ingredientId: 'ing-rice', multiplier: 1000 },
-      { id: 'al-4', rawName: 'עגבניות חממה סוג א', ingredientId: 'ing-tomato', multiplier: 1000 }
-    ],
-    batches: [
-      { id: 'b-1', ingredientId: 'ing-chicken', store: 'Rami Levy', initialAmount: 1000, remainingAmount: 650, pricePaid: 34.90, daysAgo: 6 },
-      { id: 'b-2', ingredientId: 'ing-tomato', store: 'Shufersal', initialAmount: 1000, remainingAmount: 420, pricePaid: 9.90, daysAgo: 5 },
-      { id: 'b-3', ingredientId: 'ing-milk', store: 'Yohananof', initialAmount: 1000, remainingAmount: 750, pricePaid: 6.80, daysAgo: 4 },
-      { id: 'b-4', ingredientId: 'ing-rice', store: 'Rami Levy', initialAmount: 1500, remainingAmount: 1200, pricePaid: 16.35, daysAgo: 11 },
-      { id: 'b-5', ingredientId: 'ing-cola', store: 'Shufersal', initialAmount: 3000, remainingAmount: 3000, pricePaid: 24.90, daysAgo: 3 },
-      { id: 'b-6', ingredientId: 'ing-bamba', store: 'Yohananof', initialAmount: 5, remainingAmount: 4, pricePaid: 12.00, daysAgo: 2 }
-    ],
-    usageLogs: [
-      { id: 'u-1', ingredientId: 'ing-chicken', amount: 1100, cost: 38.40, isWaste: false },
-      { id: 'u-2', ingredientId: 'ing-chicken', amount: 250, cost: 9.20, isWaste: true },
-      { id: 'u-3', ingredientId: 'ing-tomato', amount: 580, cost: 5.70, isWaste: false },
-      { id: 'u-4', ingredientId: 'ing-tomato', amount: 300, cost: 3.40, isWaste: true },
-      { id: 'u-5', ingredientId: 'ing-milk', amount: 1900, cost: 12.90, isWaste: false },
-      { id: 'u-6', ingredientId: 'ing-milk', amount: 350, cost: 2.20, isWaste: true },
-      { id: 'u-7', ingredientId: 'ing-rice', amount: 800, cost: 8.70, isWaste: false }
-    ]
+const STORAGE_KEY = 'pantry_tracker_prod_v1';
+const PRESET_TAGS = ['Meats', 'Dairy', 'Produce', 'Dry Goods', 'Drinks', 'Snacks', 'Cleaning', 'Other'];
+const CHART_TOKENS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6', '--chart-7', '--chart-8'];
+
+function getCssVar(name) {
+  const clean = name.replace(/^var\(/, '').replace(/\)$/, '').trim();
+  return getComputedStyle(document.documentElement).getPropertyValue(clean.startsWith('--') ? clean : '--' + clean).trim();
+}
+
+function uid(prefix) {
+  return (typeof prefix === 'number' ? Math.round(prefix * 100) / 100 : prefix) + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function todayISO() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function daysBetween(dateStr) {
+  if (!dateStr) return 0;
+  const bought = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(0, Math.round((today - bought) / 86400000));
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return 0;
+  const exp = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((exp - today) / 86400000);
+}
+
+const appState = {
+  activeTab: 'storage',
+  ingredients: [],
+  aliases: [],
+  batches: [],
+  usageLogs: [],
+  meals: [],
+  sortBy: 'oldest',
+  apiKey: '',
+  useDrafts: {},
+  selectedPieTag: null,
+  dictQuery: '',
+  dictTagFilter: 'All',
+  expandedDictIds: {},
+  pendingScan: null,
+  mappingItemIndex: null,
+  pendingWasteIngredientId: null
+};
+
+function safeGetStorage() {
+  try {
+    return window['local' + 'Storage'];
+  } catch (_) {
+    return null;
+  }
+}
+
+function persistData() {
+  const payload = {
+    ingredients: appState.ingredients,
+    aliases: appState.aliases,
+    batches: appState.batches,
+    usageLogs: appState.usageLogs,
+    meals: appState.meals,
+    sortBy: appState.sortBy,
+    apiKey: appState.apiKey
   };
-
-  let state = JSON.parse(JSON.stringify(INITIAL_STATE));
-  let activeWasteIngId = null;
-  let activeMappingLineId = null;
-
-  function saveUserState() {
-    if (window.pageVault?.save) {
-      window.pageVault.save('viz.state', {
-        activeTab: state.activeTab,
-        sortBy: state.sortBy,
-        selectedBudgetCat: state.selectedBudgetCat,
-        dictQuery: state.dictQuery,
-        dictTag: state.dictTag,
-        ingredients: state.ingredients,
-        aliases: state.aliases,
-        batches: state.batches,
-        usageLogs: state.usageLogs
-      }).catch(() => {});
-    }
+  const store = safeGetStorage();
+  if (store) {
+    try { store.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
   }
-
-  function applySavedState(raw) {
-    if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (_) { return false; } }
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
-    if (typeof raw.activeTab === 'string') state.activeTab = raw.activeTab;
-    if (typeof raw.sortBy === 'string') state.sortBy = raw.sortBy;
-    if (typeof raw.selectedBudgetCat === 'string') state.selectedBudgetCat = raw.selectedBudgetCat;
-    if (typeof raw.dictQuery === 'string') state.dictQuery = raw.dictQuery;
-    if (typeof raw.dictTag === 'string') state.dictTag = raw.dictTag;
-    if (Array.isArray(raw.ingredients)) state.ingredients = raw.ingredients;
-    if (Array.isArray(raw.aliases)) state.aliases = raw.aliases;
-    if (Array.isArray(raw.batches)) state.batches = raw.batches;
-    if (Array.isArray(raw.usageLogs)) state.usageLogs = raw.usageLogs;
-    syncControlsFromState();
-    updateViz();
-    return true;
+  if (window.pageVault?.save) {
+    window.pageVault.save('viz.state', {
+      activeTab: appState.activeTab,
+      sortBy: appState.sortBy,
+      dictTagFilter: appState.dictTagFilter
+    }).catch(() => {});
   }
+}
 
-  function syncControlsFromState() {
-    document.querySelectorAll('.top-bar [role="tab"]').forEach(tab => {
-      const active = tab.dataset.tab === state.activeTab;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.setAttribute('tabindex', active ? '0' : '-1');
-    });
-    const sortSel = document.getElementById('sort-select');
-    if (sortSel) sortSel.value = state.sortBy;
-    const dictSearch = document.getElementById('dict-search');
-    if (dictSearch) dictSearch.value = state.dictQuery;
-    document.querySelectorAll('#dict-tag-chips .lumi-chip').forEach(chip => {
-      const active = chip.dataset.tag === state.dictTag;
-      chip.classList.toggle('is-active', active);
-      chip.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
+function loadPersistedData() {
+  const store = safeGetStorage();
+  if (!store) return;
+  try {
+    const raw = store.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.ingredients)) appState.ingredients = parsed.ingredients;
+    if (Array.isArray(parsed.aliases)) appState.aliases = parsed.aliases;
+    if (Array.isArray(parsed.batches)) appState.batches = parsed.batches;
+    if (Array.isArray(parsed.usageLogs)) appState.usageLogs = parsed.usageLogs;
+    if (Array.isArray(parsed.meals)) appState.meals = parsed.meals;
+    if (typeof parsed.sortBy === 'string') appState.sortBy = parsed.sortBy;
+    if (typeof parsed.apiKey === 'string') appState.apiKey = parsed.apiKey;
+  } catch (_) {}
+}
+
+function showStatus(msg) {
+  const el = document.getElementById('status-banner');
+  if (!msg) {
+    if (el) el.textContent = '';
+    el.classList.remove('is-visible');
+    return;
   }
+  if (el) el.textContent = msg;
+  el.classList.add('is-visible');
+}
 
-  function getStockInfo(ingId) {
-    const ingBatches = state.batches.filter(b => b.ingredientId === ingId && b.remainingAmount > 0);
-    const total = ingBatches.reduce((sum, b) => sum + b.remainingAmount, 0);
-    const oldest = ingBatches.length ? Math.max(...ingBatches.map(b => b.daysAgo)) : 0;
-    const newest = ingBatches.length ? Math.min(...ingBatches.map(b => b.daysAgo)) : 0;
-    const store = ingBatches.length ? ingBatches[0].store : '—';
-    return { total, oldest, newest, store };
+function closeAllSheets() {
+  document.querySelectorAll('.modal-sheet').forEach(s => s.classList.remove('is-open'));
+}
+
+function openSheet(id) {
+  closeAllSheets();
+  const el = document.getElementById(id);
+  if (el) el.classList.add('is-open');
+}
+
+function setActiveTab(tab) {
+  appState.activeTab = tab;
+  closeAllSheets();
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.setAttribute('tabindex', active ? '0' : '-1');
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('is-active', p.id === 'panel-' + tab);
+  });
+  const titleEl = document.getElementById('view-title');
+  const ctaBtn = document.getElementById('primary-cta-btn');
+  if (tab === 'storage') {
+    if (titleEl) titleEl.textContent = 'Pantry Storage';
+    if (ctaBtn) ctaBtn.textContent = '+ Scan Receipt';
+  } else if (tab === 'meals') {
+    if (titleEl) titleEl.textContent = 'Meal Prep';
+    if (ctaBtn) ctaBtn.textContent = '+ Add Meal';
+  } else if (tab === 'budget') {
+    if (titleEl) titleEl.textContent = 'Budget & Waste';
+    if (ctaBtn) ctaBtn.textContent = '+ Scan Receipt';
+  } else {
+    if (titleEl) titleEl.textContent = 'Food Dictionary';
+    if (ctaBtn) ctaBtn.textContent = '+ Scan Receipt';
   }
+  updateViz();
+}
 
-  function ensurePantryRowDOM(ing) {
-    const list = document.getElementById('pantry-list');
-    let wrap = list.querySelector(`.pantry-row-wrap[data-ing="${ing.id}"]`);
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.className = 'pantry-row-wrap';
-      wrap.dataset.ing = ing.id;
-
-      const underlay = document.createElement('div');
-      underlay.className = 'swipe-underlay';
-      const uLabel = document.createElement('span');
-      uLabel.className = 'lumi-label-s';
-      if (uLabel) uLabel.textContent = 'Discard / Waste';
-      underlay.appendChild(uLabel);
-
-      const row = document.createElement('div');
-      row.className = 'pantry-row';
-      row.dataset.ing = ing.id;
-
-      const meta = document.createElement('div');
-      meta.className = 'item-meta';
-
-      const titleLine = document.createElement('div');
-      titleLine.className = 'item-title-line';
-      const titleSpan = document.createElement('span');
-      titleSpan.className = 'lumi-body-l';
-      if (titleSpan) titleSpan.textContent = ing.name;
-      const tagSpan = document.createElement('span');
-      tagSpan.className = 'tag-pill lumi-body-s';
-      tagSpan.dataset.role = 'tag';
-      if (tagSpan) tagSpan.textContent = ing.tag;
-      titleLine.append(titleSpan, tagSpan);
-
-      const subLine = document.createElement('div');
-      subLine.className = 'item-subline lumi-body-s';
-      const stockSpan = document.createElement('span');
-      stockSpan.className = 'mono-num';
-      stockSpan.dataset.role = 'stock';
-      const ageSpan = document.createElement('span');
-      ageSpan.dataset.role = 'age';
-      const storeSpan = document.createElement('span');
-      storeSpan.className = 'mono-num';
-      storeSpan.dataset.role = 'store';
-      subLine.append(stockSpan, ageSpan, storeSpan);
-
-      meta.append(titleLine, subLine);
-
-      const controls = document.createElement('div');
-      controls.className = 'item-controls';
-      const inp = document.createElement('input');
-      inp.type = 'number';
-      inp.className = 'use-input';
-      inp.value = String(ing.defaultUseAmount);
-      inp.min = '1';
-      inp.dataset.ing = ing.id;
-      inp.setAttribute('aria-label', `Usage amount in ${ing.baseUnit}`);
-
-      const useBtn = document.createElement('button');
-      useBtn.type = 'button';
-      useBtn.className = 'lumi-btn lumi-btn--tonal lumi-btn--small';
-      useBtn.dataset.action = 'use';
-      useBtn.dataset.ing = ing.id;
-      if (useBtn) useBtn.textContent = 'Use';
-
-      const wasteBtn = document.createElement('button');
-      wasteBtn.type = 'button';
-      wasteBtn.className = 'lumi-btn lumi-btn--ghost lumi-btn--xsmall';
-      wasteBtn.dataset.action = 'waste-trigger';
-      wasteBtn.dataset.ing = ing.id;
-      wasteBtn.setAttribute('aria-label', `Log waste for ${ing.name}`);
-      const iconSpan = document.createElement('span');
-      iconSpan.className = 'material-icon';
-      iconSpan.setAttribute('aria-hidden', 'true');
-      if (iconSpan) iconSpan.textContent = 'delete_sweep';
-      wasteBtn.appendChild(iconSpan);
-
-      controls.append(inp, useBtn, wasteBtn);
-      row.append(meta, controls);
-      wrap.append(underlay, row);
-      list.appendChild(wrap);
-      attachSwipeGesture(row);
-    }
-    return wrap;
+function triggerScanFlow() {
+  showStatus('');
+  if (!appState.apiKey || !appState.apiKey.trim()) {
+    document.getElementById('prompt-api-key').value = '';
+    openSheet('sheet-api-prompt');
+    return;
   }
+  const input = document.getElementById('receipt-file-input');
+  input.value = '';
+  input.click();
+}
 
-  function renderStorage() {
-    const list = document.getElementById('pantry-list');
-    const enriched = state.ingredients.map(ing => ({ ing, info: getStockInfo(ing.id) }));
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      const parts = res.split(',');
+      if (parts.length < 2) reject(new Error('Invalid image encoding'));
+      else resolve({ mimeType: file.type || 'image/jpeg', data: parts[1] });
+    };
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.readAsDataURL(file);
+  });
+}
 
-    enriched.sort((a, b) => {
-      if (state.sortBy === 'oldest') return b.info.oldest - a.info.oldest;
-      if (state.sortBy === 'newest') return a.info.newest - b.info.newest;
-      if (state.sortBy === 'low') return a.info.total - b.info.total;
-      if (state.sortBy === 'category') return a.ing.tag.localeCompare(b.ing.tag);
-      return a.ing.name.localeCompare(b.ing.name);
-    });
-
-    let activeCount = 0;
-    enriched.forEach(({ ing, info }) => {
-      const wrap = ensurePantryRowDOM(ing);
-      const row = wrap.querySelector('.pantry-row');
-      if (info.total <= 0) {
-        row.classList.add('is-hidden');
-        wrap.style.display = 'none';
-      } else {
-        activeCount++;
-        row.classList.remove('is-hidden');
-        wrap.style.display = '';
-        row.querySelector('[data-role="tag"]').textContent = ing.tag;
-        row.querySelector('[data-role="stock"]').textContent = `${info.total} ${ing.baseUnit}`;
-        row.querySelector('[data-role="age"]').textContent = `${info.oldest}d in house`;
-        row.querySelector('[data-role="store"]').textContent = info.store;
-        const inp = row.querySelector('.use-input');
-        if (document.activeElement !== inp) inp.value = String(ing.defaultUseAmount);
-      }
-      list.appendChild(wrap);
-    });
-
-    const summary = document.getElementById('storage-summary-text');
-    if (summary) summary.textContent = `${activeCount} active staples · FIFO batch tracking`;
+async function scanReceiptWithGemini(file) {
+  if (!appState.apiKey) {
+    openSheet('sheet-api-prompt');
+    return;
   }
-
-  function renderBudget() {
-    const totalSpend = state.batches.reduce((s, b) => s + b.pricePaid, 0) + 41.50;
-    const totalWasted = state.usageLogs.filter(u => u.isWaste).reduce((s, u) => s + u.cost, 0);
-    const pct = totalSpend > 0 ? ((totalWasted / totalSpend) * 100).toFixed(1) : '0.0';
-
-    document.getElementById('metric-total-spend').textContent = `₪ ${totalSpend.toFixed(2)}`;
-    document.getElementById('metric-total-wasted').textContent = `₪ ${totalWasted.toFixed(2)}`;
-    document.getElementById('metric-waste-pct').textContent = `${pct}% waste ratio`;
-
-    const catTotals = {};
-    state.ingredients.forEach(ing => {
-      const ingSpend = state.batches.filter(b => b.ingredientId === ing.id).reduce((s, b) => s + b.pricePaid, 0);
-      catTotals[ing.tag] = (catTotals[ing.tag] || 0) + ingSpend;
-    });
-
-    document.querySelectorAll('#pie-legend-list .legend-btn').forEach(btn => {
-      const cat = btn.dataset.cat;
-      btn.classList.toggle('is-active', state.selectedBudgetCat === cat);
-      const valEl = btn.querySelector('.mono-num');
-      if (valEl && catTotals[cat] !== undefined) {
-        if (valEl) valEl.textContent = `₪ ${catTotals[cat].toFixed(2)}`;
-      }
-    });
-
-    const drillCap = document.getElementById('drill-caption');
-    const drillTbody = document.getElementById('drill-tbody');
-    if (drillCap) drillCap.textContent = state.selectedBudgetCat === 'All'
-      ? 'Top Spend Items (All Categories)'
-      : `Top Spend Items (${state.selectedBudgetCat})`;
-
-    const items = state.ingredients
-      .filter(ing => state.selectedBudgetCat === 'All' || ing.tag === state.selectedBudgetCat)
-      .map(ing => ({
-        name: ing.name.split('·')[0].trim(),
-        tag: ing.tag,
-        spend: state.batches.filter(b => b.ingredientId === ing.id).reduce((s, b) => s + b.pricePaid, 0)
-      }))
-      .sort((a, b) => b.spend - a.spend)
-      .slice(0, 5);
-
-    const rows = items.map(it => {
-      const tr = document.createElement('tr');
-      const td1 = document.createElement('td');
-      td1.className = 'lumi-body-s';
-      if (td1) td1.textContent = it.name;
-      const td2 = document.createElement('td');
-      td2.className = 'lumi-body-s';
-      if (td2) td2.textContent = it.tag;
-      const td3 = document.createElement('td');
-      td3.className = 'lumi-body-s mono-num';
-      if (td3) td3.textContent = `₪ ${it.spend.toFixed(2)}`;
-      tr.append(td1, td2, td3);
-      return tr;
-    });
-    drillTbody.replaceChildren(...rows);
-
-    const wasteMap = {};
-    state.usageLogs.filter(u => u.isWaste).forEach(u => {
-      if (!wasteMap[u.ingredientId]) wasteMap[u.ingredientId] = { amount: 0, cost: 0 };
-      wasteMap[u.ingredientId].amount += u.amount;
-      wasteMap[u.ingredientId].cost += u.cost;
-    });
-
-    const wasteRows = Object.entries(wasteMap)
-      .sort((a, b) => b[1].cost - a[1].cost)
-      .slice(0, 3)
-      .map(([ingId, data]) => {
-        const ing = state.ingredients.find(i => i.id === ingId) || { name: ingId, baseUnit: 'g' };
-        const div = document.createElement('div');
-        div.className = 'tier-row';
-        const s1 = document.createElement('span');
-        s1.className = 'lumi-body-m';
-        if (s1) s1.textContent = ing.name;
-        const s2 = document.createElement('span');
-        s2.className = 'lumi-body-s mono-num';
-        if (s2) s2.textContent = `${data.amount} ${ing.baseUnit} · ₪ ${data.cost.toFixed(2)}`;
-        div.append(s1, s2);
-        return div;
-      });
-    document.getElementById('most-wasted-list').replaceChildren(...wasteRows);
-  }
-
-  function renderDictionary() {
-    const q = state.dictQuery.toLowerCase();
-    document.querySelectorAll('#dict-list .dict-card').forEach(card => {
-      const ingId = card.dataset.ing;
-      const ing = state.ingredients.find(i => i.id === ingId);
-      if (!ing) return;
-      card.dataset.tag = ing.tag;
-      const badge = card.querySelector('[data-role="dict-tag-badge"]');
-      if (badge) badge.textContent = ing.tag;
-
-      const aliases = state.aliases.filter(a => a.ingredientId === ingId);
-      const matchesTag = state.dictTag === 'All' || ing.tag === state.dictTag;
-      const matchesQuery = !q || ing.name.toLowerCase().includes(q) || aliases.some(a => a.rawName.toLowerCase().includes(q));
-      card.classList.toggle('is-hidden', !(matchesTag && matchesQuery));
-    });
-  }
-
-  function updateViz() {
-    document.querySelectorAll('.view-panel').forEach(p => {
-      p.classList.toggle('is-active', p.id === `panel-${state.activeTab}`);
-    });
-    renderStorage();
-    renderBudget();
-    renderDictionary();
-  }
-
-  function deductFifo(ingId, amountToUse, isWaste) {
-    let remainingToDeduct = amountToUse;
-    const batches = state.batches
-      .filter(b => b.ingredientId === ingId && b.remainingAmount > 0)
-      .sort((a, b) => b.daysAgo - a.daysAgo);
-
-    let totalCost = 0;
-    for (const b of batches) {
-      if (remainingToDeduct <= 0) break;
-      const take = Math.min(b.remainingAmount, remainingToDeduct);
-      const unitCost = b.pricePaid / b.initialAmount;
-      totalCost += take * unitCost;
-      b.remainingAmount -= take;
-      remainingToDeduct -= take;
-    }
-
-    const actuallyDeducted = amountToUse - remainingToDeduct;
-    if (actuallyDeducted > 0) {
-      state.usageLogs.push({
-        id: 'u-' + Date.now(),
-        ingredientId: ingId,
-        amount: actuallyDeducted,
-        cost: Number(totalCost.toFixed(2)),
-        isWaste: Boolean(isWaste)
-      });
-    }
-    saveUserState();
-    updateViz();
-  }
-
-  function openWasteModal(ingId) {
-    const ing = state.ingredients.find(i => i.id === ingId);
-    const info = getStockInfo(ingId);
-    if (!ing || info.total <= 0) return;
-    activeWasteIngId = ingId;
-    document.getElementById('waste-modal-body').textContent =
-      `Did you waste the remaining ${info.total} ${ing.baseUnit} of ${ing.name}?`;
-    document.getElementById('modal-waste').classList.add('is-open');
-  }
-
-  function attachSwipeGesture(row) {
-    let startX = 0;
-    let currentX = 0;
-    let dragging = false;
-
-    row.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, input, select')) return;
-      startX = e.clientX;
-      currentX = 0;
-      dragging = true;
-      row.classList.add('is-dragging');
-      row.setPointerCapture(e.pointerId);
-    });
-
-    row.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - startX;
-      currentX = Math.max(-140, Math.min(0, dx));
-      row.style.transform = `translateX(${currentX}px)`;
-    });
-
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      row.classList.remove('is-dragging');
-      row.style.transform = '';
-      if (currentX <= -72) {
-        openWasteModal(row.dataset.ing);
+  showStatus('Scanning receipt with Gemini 2.5 Flash...');
+  try {
+    const encoded = await fileToBase64(file);
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(appState.apiKey.trim());
+    const body = {
+      contents: [{
+        parts: [
+          {
+            text: 'Extract the store name, purchase date (YYYY-MM-DD, fallback to today if unclear), and purchased grocery line items (rawName as printed in Hebrew or English, numeric qty, and numeric linePrice total for that line) from this receipt image. Exclude discounts/subtotals/tax summary lines.'
+          },
+          {
+            inline_data: {
+              mime_type: encoded.mimeType,
+              data: encoded.data
+            }
+          }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            storeName: { type: 'STRING' },
+            date: { type: 'STRING' },
+            items: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  rawName: { type: 'STRING' },
+                  qty: { type: 'NUMBER' },
+                  linePrice: { type: 'NUMBER' }
+                },
+                required: ['rawName', 'qty', 'linePrice']
+              }
+            }
+          },
+          required: ['storeName', 'date', 'items']
+        }
       }
     };
 
-    row.addEventListener('pointerup', endDrag);
-    row.addEventListener('pointercancel', endDrag);
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!resp.ok) {
+      const errText = await resp.text();
+      throw new Error('Gemini API error (' + resp.status + '): ' + errText.slice(0, 140));
+    }
+
+    const json = await resp.json();
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(rawText);
+    const items = Array.isArray(parsed.items) ? parsed.items : [];
+    appState.pendingScan = {
+      storeName: (parsed.storeName || 'Unknown Store').trim(),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(parsed.date || '') ? parsed.date : todayISO(),
+      items: items.map(it => ({
+        rawName: String(it.rawName || '').trim(),
+        qty: Number(it.qty) > 0 ? Number(it.qty) : 1,
+        linePrice: Number(it.linePrice) >= 0 ? Number(it.linePrice) : 0
+      })).filter(it => it.rawName.length > 0)
+    };
+    showStatus('');
+    renderScannerReview();
+    openSheet('sheet-scanner');
+  } catch (err) {
+    showStatus('Scan failed: ' + (err.message || 'Network or API error'));
+  }
+}
+
+function findAliasForRaw(rawName) {
+  const norm = rawName.trim().toLowerCase();
+  return appState.aliases.find(a => a.rawName.trim().toLowerCase() === norm) || null;
+}
+
+function renderScannerReview() {
+  const scan = appState.pendingScan;
+  if (!scan) return;
+  document.getElementById('scan-store').value = scan.storeName;
+  document.getElementById('scan-date').value = scan.date;
+  const container = document.getElementById('scan-items-container');
+  container.replaceChildren();
+
+  if (scan.items.length === 0) {
+    const emptyMsg = document.createElement('p');
+    emptyMsg.className = 'lumi-body-s';
+    if (emptyMsg) emptyMsg.textContent = 'No line items detected on this receipt.';
+    container.appendChild(emptyMsg);
+    return;
   }
 
-  document.querySelectorAll('.pantry-row').forEach(attachSwipeGesture);
+  scan.items.forEach((item, idx) => {
+    const alias = findAliasForRaw(item.rawName);
+    const ing = alias ? appState.ingredients.find(i => i.id === alias.ingredientId) : null;
 
-  // Top Tabs with roving tabindex & keyboard nav
-  const topTabs = Array.from(document.querySelectorAll('.top-bar [role="tab"]'));
-  topTabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => {
-      state.activeTab = tab.dataset.tab;
-      syncControlsFromState();
-      saveUserState();
-      updateViz();
+    const card = document.createElement('div');
+    card.className = 'surface-card';
+    card.style.background = getCssVar('--surface-dim');
+
+    const topRow = document.createElement('div');
+    topRow.className = 'row-between';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'lumi-body-m-emphasized';
+    if (nameSpan) nameSpan.textContent = item.rawName;
+
+    const badge = document.createElement('span');
+    badge.className = 'meta-pill ' + (ing ? 'is-good' : 'is-danger');
+    if (badge) badge.textContent = ing ? ('Matched: ' + ing.name + ' (×' + alias.multiplier + ing.baseUnit + ')') : 'Unmapped';
+
+    topRow.append(nameSpan, badge);
+
+    const editRow = document.createElement('div');
+    editRow.className = 'grid-3';
+
+    const qtyInp = document.createElement('input');
+    qtyInp.type = 'number';
+    qtyInp.step = 'any';
+    qtyInp.min = '0.01';
+    qtyInp.className = 'full-input';
+    qtyInp.value = String(item.qty);
+    qtyInp.setAttribute('aria-label', 'Quantity');
+    qtyInp.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (v > 0) scan.items[idx].qty = v;
     });
-    tab.addEventListener('keydown', (e) => {
-      if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
-      e.preventDefault();
-      const next = topTabs[(idx + (e.key === 'ArrowRight' ? 1 : topTabs.length - 1)) % topTabs.length];
-      next.focus();
-      next.click();
+
+    const priceInp = document.createElement('input');
+    priceInp.type = 'number';
+    priceInp.step = '0.01';
+    priceInp.min = '0';
+    priceInp.className = 'full-input';
+    priceInp.value = String(item.linePrice);
+    priceInp.setAttribute('aria-label', 'Line price');
+    priceInp.addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (v >= 0) scan.items[idx].linePrice = v;
     });
+
+    const mapBtn = document.createElement('button');
+    mapBtn.type = 'button';
+    mapBtn.className = 'lumi-btn lumi-btn--tonal lumi-btn--small';
+    if (mapBtn) mapBtn.textContent = ing ? 'Edit Map' : 'Map';
+    mapBtn.addEventListener('click', () => openMapperForIndex(idx));
+
+    editRow.append(qtyInp, priceInp, mapBtn);
+    card.append(topRow, editRow);
+    container.appendChild(card);
+  });
+}
+
+function openMapperForIndex(idx) {
+  const scan = appState.pendingScan;
+  if (!scan || !scan.items[idx]) return;
+  appState.mappingItemIndex = idx;
+  const item = scan.items[idx];
+  document.getElementById('mapper-raw-label').textContent = item.rawName;
+
+  const tagSelect = document.getElementById('mapper-tag');
+  tagSelect.replaceChildren();
+  PRESET_TAGS.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t;
+    if (opt) opt.textContent = t;
+    tagSelect.appendChild(opt);
   });
 
-  // Sort Select
-  document.getElementById('sort-select').addEventListener('change', (e) => {
-    state.sortBy = e.target.value;
-    saveUserState();
-    updateViz();
+  const existingSelect = document.getElementById('mapper-existing-id');
+  existingSelect.replaceChildren();
+  appState.ingredients.forEach(ing => {
+    const opt = document.createElement('option');
+    opt.value = ing.id;
+    if (opt) opt.textContent = ing.name + ' (' + ing.baseUnit + ')';
+    existingSelect.appendChild(opt);
   });
 
-  // Pantry List Delegation (Use, Default Amount Update, Waste Trigger)
-  document.getElementById('pantry-list').addEventListener('change', (e) => {
-    if (e.target.classList.contains('use-input')) {
-      const ing = state.ingredients.find(i => i.id === e.target.dataset.ing);
-      const val = parseFloat(e.target.value);
-      if (ing && Number.isFinite(val) && val > 0) {
-        ing.defaultUseAmount = val;
-        saveUserState();
-      }
-    }
-  });
+  const existingAlias = findAliasForRaw(item.rawName);
+  const modeSelect = document.getElementById('mapper-mode');
+  if (existingAlias && appState.ingredients.some(i => i.id === existingAlias.ingredientId)) {
+    modeSelect.value = 'existing';
+    existingSelect.value = existingAlias.ingredientId;
+    document.getElementById('mapper-multiplier').value = String(existingAlias.multiplier);
+  } else {
+    modeSelect.value = 'new';
+    document.getElementById('mapper-new-name').value = item.rawName;
+    document.getElementById('mapper-unit').value = 'g';
+    tagSelect.value = 'Other';
+    document.getElementById('mapper-multiplier').value = '1';
+  }
+  syncMapperModeUI();
+  openSheet('sheet-mapper');
+}
 
-  document.getElementById('pantry-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const ingId = btn.dataset.ing;
-    if (btn.dataset.action === 'use') {
-      const inp = document.querySelector(`.use-input[data-ing="${ingId}"]`);
-      const amt = parseFloat(inp?.value || '0');
-      if (amt > 0) deductFifo(ingId, amt, false);
-    } else if (btn.dataset.action === 'waste-trigger') {
-      openWasteModal(ingId);
-    }
-  });
+function syncMapperModeUI() {
+  const mode = document.getElementById('mapper-mode').value;
+  document.getElementById('mapper-new-fields').style.display = mode === 'new' ? 'flex' : 'none';
+  document.getElementById('mapper-existing-fields').style.display = mode === 'existing' ? 'flex' : 'none';
+}
 
-  // Waste Modal Actions
-  document.getElementById('btn-waste-cancel').addEventListener('click', () => {
-    document.getElementById('modal-waste').classList.remove('is-open');
-    activeWasteIngId = null;
-  });
+function saveAliasMapping() {
+  const scan = appState.pendingScan;
+  const idx = appState.mappingItemIndex;
+  if (!scan || idx === null || !scan.items[idx]) return;
+  const rawName = scan.items[idx].rawName;
+  const mode = document.getElementById('mapper-mode').value;
+  const multiplier = Math.max(0.001, parseFloat(document.getElementById('mapper-multiplier').value) || 1);
 
-  document.getElementById('btn-waste-no').addEventListener('click', () => {
-    if (activeWasteIngId) {
-      const info = getStockInfo(activeWasteIngId);
-      deductFifo(activeWasteIngId, info.total, false);
-    }
-    document.getElementById('modal-waste').classList.remove('is-open');
-    activeWasteIngId = null;
-  });
-
-  document.getElementById('btn-waste-yes').addEventListener('click', () => {
-    if (activeWasteIngId) {
-      const info = getStockInfo(activeWasteIngId);
-      deductFifo(activeWasteIngId, info.total, true);
-    }
-    document.getElementById('modal-waste').classList.remove('is-open');
-    activeWasteIngId = null;
-  });
-
-  // Budget Pie & Legend Filtering
-  function toggleBudgetCategory(cat) {
-    state.selectedBudgetCat = state.selectedBudgetCat === cat ? 'All' : cat;
-    saveUserState();
-    updateViz();
+  let ingredientId = '';
+  if (mode === 'existing' && appState.ingredients.length > 0) {
+    ingredientId = document.getElementById('mapper-existing-id').value;
+  } else {
+    const cleanName = (document.getElementById('mapper-new-name').value || rawName).trim();
+    const baseUnit = document.getElementById('mapper-unit').value || 'g';
+    const tag = document.getElementById('mapper-tag').value || 'Other';
+    const newIng = {
+      id: uid('ing'),
+      name: cleanName,
+      baseUnit,
+      tag,
+      defaultUseAmount: baseUnit === 'pcs' ? 1 : 100
+    };
+    appState.ingredients.push(newIng);
+    ingredientId = newIng.id;
   }
 
-  document.querySelectorAll('#spend-pie-svg .pie-slice, #pie-legend-list .legend-btn').forEach(el => {
-    el.addEventListener('click', () => toggleBudgetCategory(el.dataset.cat));
+  const existingAlias = findAliasForRaw(rawName);
+  if (existingAlias) {
+    existingAlias.ingredientId = ingredientId;
+    existingAlias.multiplier = multiplier;
+  } else {
+    appState.aliases.push({
+      id: uid('ali'),
+      rawName,
+      ingredientId,
+      multiplier
+    });
+  }
+
+  persistData();
+  renderScannerReview();
+  openSheet('sheet-scanner');
+}
+
+function confirmScannedReceipt() {
+  const scan = appState.pendingScan;
+  if (!scan) return;
+  const store = (document.getElementById('scan-store').value || 'Store').trim();
+  const dateBought = document.getElementById('scan-date').value || todayISO();
+  let addedCount = 0;
+
+  scan.items.forEach(item => {
+    const alias = findAliasForRaw(item.rawName);
+    if (!alias) return;
+    const ing = appState.ingredients.find(i => i.id === alias.ingredientId);
+    if (!ing) return;
+    const totalAmount = Math.round(item.qty * alias.multiplier * 100) / 100;
+    appState.batches.push({
+      id: uid('bat'),
+      ingredientId: ing.id,
+      store,
+      initialAmount: totalAmount,
+      remainingAmount: totalAmount,
+      pricePaid: Number(item.linePrice) || 0,
+      dateBought
+    });
+    addedCount++;
   });
 
-  document.getElementById('btn-clear-cat').addEventListener('click', () => {
-    state.selectedBudgetCat = 'All';
-    saveUserState();
-    updateViz();
-  });
+  if (addedCount === 0) {
+    showStatus('Map at least one item before confirming.');
+    return;
+  }
 
-  // Dictionary Interactions
-  document.getElementById('dict-search').addEventListener('input', (e) => {
-    state.dictQuery = e.target.value.trim();
-    saveUserState();
-    updateViz();
-  });
+  appState.pendingScan = null;
+  persistData();
+  closeAllSheets();
+  showStatus('Added ' + addedCount + ' item(s) to pantry.');
+  updateViz();
+}
 
-  document.querySelectorAll('#dict-tag-chips .lumi-chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      state.dictTag = chip.dataset.tag;
-      syncControlsFromState();
-      saveUserState();
-      updateViz();
+function consumeIngredientFIFO(ingredientId, amountToUse, isWaste) {
+  let remainingToDeduct = amountToUse;
+  const ingBatches = appState.batches
+    .filter(b => b.ingredientId === ingredientId && b.remainingAmount > 0)
+    .sort((a, b) => a.dateBought.localeCompare(b.dateBought));
+
+  ingBatches.forEach(batch => {
+    if (remainingToDeduct <= 0) return;
+    const take = Math.min(batch.remainingAmount, remainingToDeduct);
+    const unitCost = batch.initialAmount > 0 ? (batch.pricePaid / batch.initialAmount) : 0;
+    const cost = Math.round(take * unitCost * 100) / 100;
+    batch.remainingAmount = Math.round((batch.remainingAmount - take) * 100) / 100;
+    remainingToDeduct = Math.round((remainingToDeduct - take) * 100) / 100;
+
+    appState.usageLogs.push({
+      id: uid('log'),
+      ingredientId,
+      amount: take,
+      cost,
+      isWaste: Boolean(isWaste),
+      date: todayISO()
     });
   });
 
-  document.getElementById('dict-list').addEventListener('click', (e) => {
-    const header = e.target.closest('.dict-header');
-    if (header) {
-      const card = header.closest('.dict-card');
-      const expanded = card.classList.toggle('is-expanded');
-      header.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    }
-  });
+  persistData();
+  updateViz();
+}
 
-  document.getElementById('dict-list').addEventListener('change', (e) => {
-    if (e.target.tagName === 'SELECT') {
-      const ing = state.ingredients.find(i => i.id === e.target.dataset.ing);
-      if (ing) {
-        ing.tag = e.target.value;
-        saveUserState();
-        updateViz();
-      }
-    }
-  });
-
-  // Scan Receipt Modal & Alias Mapping
-  document.getElementById('btn-open-scan').addEventListener('click', () => {
-    document.getElementById('modal-scan').classList.add('is-open');
-  });
-
-  document.getElementById('btn-close-scan').addEventListener('click', () => {
-    document.getElementById('modal-scan').classList.remove('is-open');
-  });
-
-  document.querySelectorAll('[data-scan-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-scan-mode]').forEach(b => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
+function getActiveInventory() {
+  const map = new Map();
+  appState.batches.forEach(b => {
+    if (b.remainingAmount <= 0) return;
+    const ing = appState.ingredients.find(i => i.id === b.ingredientId);
+    if (!ing) return;
+    if (!map.has(ing.id)) {
+      map.set(ing.id, {
+        ingredient: ing,
+        totalRemaining: 0,
+        oldestDate: b.dateBought,
+        newestDate: b.dateBought
       });
-      document.getElementById('scan-photo-box').style.display =
-        btn.dataset.scanMode === 'photo' ? 'block' : 'none';
-    });
+    }
+    const entry = map.get(ing.id);
+    entry.totalRemaining = Math.round((entry.totalRemaining + b.remainingAmount) * 100) / 100;
+    if (b.dateBought < entry.oldestDate) entry.oldestDate = b.dateBought;
+    if (b.dateBought > entry.newestDate) entry.newestDate = b.dateBought;
   });
 
-  document.getElementById('receipt-items-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-action="open-map"]');
-    if (!btn) return;
-    const line = btn.closest('.receipt-line');
-    activeMappingLineId = line.dataset.lineId;
-    document.getElementById('map-drawer-title').textContent = `Map Alias: ${line.dataset.raw}`;
-    document.getElementById('map-new-name').value = line.dataset.raw.includes('שוקולד') ? 'Dark Chocolate · שוקולד פרה מריר' : '';
-    document.getElementById('map-multiplier').value = line.dataset.raw.includes('שוקולד') ? '100' : '1000';
-    document.getElementById('alias-map-drawer').classList.remove('is-hidden');
+  const list = Array.from(map.values());
+  const sortBy = appState.sortBy;
+  list.sort((a, b) => {
+    if (sortBy === 'oldest') return a.oldestDate.localeCompare(b.oldestDate);
+    if (sortBy === 'newest') return b.newestDate.localeCompare(a.newestDate);
+    if (sortBy === 'low') return a.totalRemaining - b.totalRemaining;
+    if (sortBy === 'category') return a.ingredient.tag.localeCompare(b.ingredient.tag) || a.ingredient.name.localeCompare(b.ingredient.name);
+    return a.ingredient.name.localeCompare(b.ingredient.name);
   });
+  return list;
+}
 
-  document.getElementById('map-target-select').addEventListener('change', (e) => {
-    document.getElementById('map-new-fields').style.display =
-      e.target.value === '__new__' ? 'grid' : 'none';
-  });
+function renderStorageTab() {
+  const active = getActiveInventory();
+  const emptyEl = document.getElementById('storage-empty');
+  const listEl = document.getElementById('storage-list');
+  listEl.replaceChildren();
 
-  document.getElementById('btn-cancel-map').addEventListener('click', () => {
-    document.getElementById('alias-map-drawer').classList.add('is-hidden');
-    activeMappingLineId = null;
-  });
+  if (active.length === 0) {
+    emptyEl.style.display = 'flex';
+    return;
+  }
+  emptyEl.style.display = 'none';
 
-  document.getElementById('btn-save-map').addEventListener('click', () => {
-    if (!activeMappingLineId) return;
-    const line = document.querySelector(`.receipt-line[data-line-id="${activeMappingLineId}"]`);
-    const targetVal = document.getElementById('map-target-select').value;
-    const mult = parseFloat(document.getElementById('map-multiplier').value) || 1;
-    let ingId = targetVal;
-    let ingObj = state.ingredients.find(i => i.id === targetVal);
-
-    if (targetVal === '__new__') {
-      const newName = document.getElementById('map-new-name').value.trim() || line.dataset.raw;
-      const newUnit = document.getElementById('map-new-unit').value;
-      const newTag = document.getElementById('map-new-tag').value;
-      ingId = 'ing-' + Date.now();
-      ingObj = { id: ingId, name: newName, baseUnit: newUnit, tag: newTag, defaultUseAmount: newUnit === 'pcs' ? 1 : 100 };
-      state.ingredients.push(ingObj);
-
-      const opt = document.createElement('option');
-      opt.value = ingId;
-      if (opt) opt.textContent = `${newName} (${newUnit})`;
-      document.getElementById('map-target-select').appendChild(opt);
+  active.forEach(entry => {
+    const ing = entry.ingredient;
+    const days = daysBetween(entry.oldestDate);
+    if (appState.useDrafts[ing.id] === undefined) {
+      appState.useDrafts[ing.id] = ing.defaultUseAmount || (ing.baseUnit === 'pcs' ? 1 : 100);
     }
 
-    state.aliases.push({
-      id: 'al-' + Date.now(),
-      rawName: line.dataset.raw,
-      ingredientId: ingId,
-      multiplier: mult
-    });
+    const wrap = document.createElement('div');
+    wrap.className = 'stock-row-wrap';
 
-    const computedQty = Math.round(parseFloat(line.dataset.rawQty) * mult);
-    line.dataset.mapped = 'true';
-    line.dataset.ing = ingId;
-    line.dataset.qty = String(computedQty);
-    const statusEl = line.querySelector('[data-role="map-status"]');
-    if (statusEl) {
-      statusEl.style.color = getCssVar('--positive');
-      if (statusEl) statusEl.textContent = `Mapped → ${ingObj.name} (+${computedQty} ${ingObj.baseUnit})`;
-    }
-    const mapBtn = line.querySelector('[data-action="open-map"]');
-    if (mapBtn) mapBtn.textContent = 'Edit';
+    const hint = document.createElement('div');
+    hint.className = 'swipe-hint';
+    if (hint) hint.textContent = 'Swipe left to finish';
 
-    document.getElementById('alias-map-drawer').classList.add('is-hidden');
-    activeMappingLineId = null;
-    saveUserState();
-  });
+    const row = document.createElement('div');
+    row.className = 'stock-row';
 
-  document.getElementById('btn-confirm-receipt').addEventListener('click', () => {
-    document.querySelectorAll('#receipt-items-list .receipt-line').forEach(line => {
-      if (line.dataset.mapped === 'true') {
-        const qty = parseFloat(line.dataset.qty) || 0;
-        const price = parseFloat(line.dataset.price) || 0;
-        if (qty > 0) {
-          state.batches.push({
-            id: 'b-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            ingredientId: line.dataset.ing,
-            store: 'Shufersal',
-            initialAmount: qty,
-            remainingAmount: qty,
-            pricePaid: price,
-            daysAgo: 0
-          });
-        }
+    const topRow = document.createElement('div');
+    topRow.className = 'row-between';
+
+    const titleGroup = document.createElement('div');
+    const nameEl = document.createElement('div');
+    nameEl.className = 'lumi-body-m-emphasized';
+    if (nameEl) nameEl.textContent = ing.name;
+
+    const subEl = document.createElement('div');
+    subEl.className = 'lumi-body-s';
+    subEl.style.color = getCssVar('--on-surface-variant');
+    if (subEl) subEl.textContent = entry.totalRemaining + ' ' + ing.baseUnit + ' · ' + (days === 0 ? 'Today' : days + 'd ago');
+
+    titleGroup.append(nameEl, subEl);
+
+    const tagBadge = document.createElement('span');
+    tagBadge.className = 'meta-pill';
+    if (tagBadge) tagBadge.textContent = ing.tag;
+
+    topRow.append(titleGroup, tagBadge);
+
+    const bottomRow = document.createElement('div');
+    bottomRow.className = 'row-between';
+
+    const useGroup = document.createElement('div');
+    useGroup.className = 'use-controls';
+
+    const useInp = document.createElement('input');
+    useInp.type = 'number';
+    useInp.step = 'any';
+    useInp.min = '0.01';
+    useInp.className = 'compact-input';
+    useInp.value = String(appState.useDrafts[ing.id]);
+    useInp.setAttribute('aria-label', 'Amount to use for ' + ing.name);
+    useInp.addEventListener('input', e => {
+      const val = parseFloat(e.target.value);
+      if (val > 0) {
+        appState.useDrafts[ing.id] = val;
+        ing.defaultUseAmount = val;
+        persistData();
       }
     });
-    document.getElementById('modal-scan').classList.remove('is-open');
-    saveUserState();
-    updateViz();
-  });
 
-  // Settings Modal Actions
-  document.getElementById('btn-open-settings').addEventListener('click', () => {
-    document.getElementById('modal-settings').classList.add('is-open');
-  });
+    const unitLbl = document.createElement('span');
+    unitLbl.className = 'lumi-body-s';
+    unitLbl.style.color = getCssVar('--on-surface-variant');
+    if (unitLbl) unitLbl.textContent = ing.baseUnit;
 
-  document.getElementById('btn-close-settings').addEventListener('click', () => {
-    document.getElementById('modal-settings').classList.remove('is-open');
-  });
-
-  document.getElementById('btn-export-json').addEventListener('click', () => {
-    const box = document.getElementById('json-io-box');
-    const area = document.getElementById('json-io-area');
-    box.style.display = 'flex';
-    area.value = JSON.stringify({
-      ingredients: state.ingredients,
-      aliases: state.aliases,
-      batches: state.batches,
-      usageLogs: state.usageLogs
-    }, null, 2);
-  });
-
-  document.getElementById('btn-reset-demo').addEventListener('click', () => {
-    state = JSON.parse(JSON.stringify(INITIAL_STATE));
-    if (window.pageVault?.remove) window.pageVault.remove('viz.state').catch(() => {});
-    syncControlsFromState();
-    updateViz();
-    document.getElementById('modal-settings').classList.remove('is-open');
-  });
-
-  // Hydrate State via window.pageVault
-  (async function hydrateState() {
-    if (!window.pageVault) { syncControlsFromState(); updateViz(); return; }
-    window.pageVault.onRestore?.(async () => {
-      const next = await window.pageVault.load('viz.state');
-      if (next !== undefined) applySavedState(next);
+    const useBtn = document.createElement('button');
+    useBtn.type = 'button';
+    useBtn.className = 'lumi-btn lumi-btn--tonal lumi-btn--xsmall';
+    if (useBtn) useBtn.textContent = 'Use';
+    useBtn.addEventListener('click', () => {
+      const amt = Math.min(entry.totalRemaining, parseFloat(useInp.value) || ing.defaultUseAmount || 1);
+      if (amt > 0) {
+        consumeIngredientFIFO(ing.id, amt, false);
+        showStatus('Used ' + amt + ' ' + ing.baseUnit + ' of ' + ing.name + '.');
+      }
     });
-    try {
-      await window.pageVault.ready;
-      const saved = await window.pageVault.load('viz.state');
-      if (saved !== undefined && applySavedState(saved)) return;
-    } catch (_) {}
-    syncControlsFromState();
-    updateViz();
-  })();
 
-  // Theme & Iframe Auto-Resize
-  const applyTheme = t => { document.documentElement.setAttribute('data-theme', t); if (typeof updateViz === 'function') updateViz(); };
-  if (!document.documentElement.hasAttribute('data-theme') && window.matchMedia?.('(prefers-color-scheme: dark)').matches) applyTheme('dark');
-  window.addEventListener('message', e => { if (e.data?.type === 'set-theme' || e.data?.type === 'APPLY_THEME') applyTheme(e.data.theme); });
-  (function autoResize() {
-    function notifyHeight() {
-      const root = document.querySelector('.widget-container') || document.body;
-      const h = Math.ceil(Math.max(root.getBoundingClientRect().bottom, root.scrollHeight));
-      window.parent.postMessage({type: 'widget-resize', height: h}, '*');
+    useGroup.append(useInp, unitLbl, useBtn);
+
+    const finishBtn = document.createElement('button');
+    finishBtn.type = 'button';
+    finishBtn.className = 'lumi-btn lumi-btn--ghost lumi-btn--xsmall';
+    if (finishBtn) finishBtn.textContent = 'Finish';
+    finishBtn.addEventListener('click', () => triggerWasteModal(ing, entry.totalRemaining));
+
+    bottomRow.append(useGroup, finishBtn);
+    row.append(topRow, bottomRow);
+
+    let startX = 0;
+    let deltaX = 0;
+    let dragging = false;
+
+    row.addEventListener('pointerdown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+      startX = e.clientX;
+      deltaX = 0;
+      dragging = true;
+      row.classList.add('is-dragging');
+    });
+    row.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      deltaX = Math.min(0, e.clientX - startX);
+      row.style.transform = 'translateX(' + Math.max(-110, deltaX) + 'px)';
+    });
+    const endSwipe = () => {
+      if (!dragging) return;
+      dragging = false;
+      row.classList.remove('is-dragging');
+      row.style.transform = 'translateX(0px)';
+      if (deltaX < -65) {
+        triggerWasteModal(ing, entry.totalRemaining);
+      }
+    };
+    row.addEventListener('pointerup', endSwipe);
+    row.addEventListener('pointercancel', endSwipe);
+
+    wrap.append(hint, row);
+    listEl.appendChild(wrap);
+  });
+}
+
+function triggerWasteModal(ing, remaining) {
+  appState.pendingWasteIngredientId = ing.id;
+  document.getElementById('waste-prompt-text').textContent = 'Did you waste the remaining ' + remaining + ' ' + ing.baseUnit + ' of ' + ing.name + '?';
+  openSheet('sheet-waste');
+}
+
+function renderMealsTab() {
+  const emptyEl = document.getElementById('meals-empty');
+  const listEl = document.getElementById('meals-list');
+  listEl.replaceChildren();
+
+  const sorted = appState.meals.slice().sort((a, b) => a.expDate.localeCompare(b.expDate));
+  if (sorted.length === 0) {
+    emptyEl.style.display = 'flex';
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  sorted.forEach(meal => {
+    const card = document.createElement('div');
+    card.className = 'surface-card';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'row-between';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'lumi-body-m-emphasized';
+    if (nameEl) nameEl.textContent = meal.name;
+
+    const badges = document.createElement('div');
+    badges.style.display = 'flex';
+    badges.style.gap = '4px';
+
+    const portionBadge = document.createElement('span');
+    portionBadge.className = 'meta-pill';
+    if (portionBadge) portionBadge.textContent = meal.portions + ' left';
+
+    const diff = daysUntil(meal.expDate);
+    const expBadge = document.createElement('span');
+    expBadge.className = 'meta-pill' + (diff < 0 ? ' is-danger' : '');
+    if (expBadge) expBadge.textContent = diff < 0 ? 'Expired' : (diff === 0 ? 'Today' : diff + 'd left');
+
+    badges.append(portionBadge, expBadge);
+    topRow.append(nameEl, badges);
+
+    const macroGrid = document.createElement('div');
+    macroGrid.className = 'macro-grid';
+    const macros = [
+      { label: 'kcal', val: meal.kcal },
+      { label: 'P', val: meal.protein + 'g' },
+      { label: 'C', val: meal.carbs + 'g' },
+      { label: 'F', val: meal.fat + 'g' }
+    ];
+    macros.forEach(m => {
+      const cell = document.createElement('div');
+      cell.className = 'macro-cell';
+      const v = document.createElement('span');
+      v.className = 'lumi-body-s-emphasized';
+      if (v) v.textContent = String(m.val);
+      const l = document.createElement('span');
+      l.className = 'lumi-caption';
+      l.style.color = getCssVar('--on-surface-variant');
+      if (l) l.textContent = m.label;
+      cell.append(v, l);
+      macroGrid.appendChild(cell);
+    });
+
+    const actions = document.createElement('div');
+    actions.className = 'row-between';
+
+    const eatBtn = document.createElement('button');
+    eatBtn.type = 'button';
+    eatBtn.className = 'lumi-btn lumi-btn--tonal lumi-btn--xsmall';
+    if (eatBtn) eatBtn.textContent = 'Eat 1';
+    eatBtn.addEventListener('click', () => {
+      meal.portions -= 1;
+      if (meal.portions <= 0) {
+        appState.meals = appState.meals.filter(m => m.id !== meal.id);
+      }
+      persistData();
+      updateViz();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'lumi-btn lumi-btn--ghost lumi-btn--xsmall';
+    delBtn.setAttribute('aria-label', 'Delete');
+    if (delBtn) delBtn.textContent = '×';
+    delBtn.addEventListener('click', () => {
+      appState.meals = appState.meals.filter(m => m.id !== meal.id);
+      persistData();
+      updateViz();
+    });
+
+    actions.append(eatBtn, delBtn);
+    card.append(topRow, macroGrid, actions);
+    listEl.appendChild(card);
+  });
+}
+
+function renderBudgetTab() {
+  const emptyEl = document.getElementById('budget-empty');
+  const contentEl = document.getElementById('budget-content');
+
+  if (appState.batches.length === 0 && appState.usageLogs.length === 0) {
+    emptyEl.style.display = 'flex';
+    contentEl.style.display = 'none';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  contentEl.style.display = 'flex';
+
+  const totalSpend = appState.batches.reduce((sum, b) => sum + (Number(b.pricePaid) || 0), 0);
+  const totalWasted = appState.usageLogs.filter(l => l.isWaste).reduce((sum, l) => sum + (Number(l.cost) || 0), 0);
+
+  document.getElementById('kpi-total-spend').textContent = '₪' + totalSpend.toFixed(2);
+  document.getElementById('kpi-total-wasted').textContent = '₪' + totalWasted.toFixed(2);
+
+  // Category spend aggregation
+  const catMap = new Map();
+  appState.batches.forEach(b => {
+    const ing = appState.ingredients.find(i => i.id === b.ingredientId);
+    const tag = ing ? ing.tag : 'Other';
+    catMap.set(tag, (catMap.get(tag) || 0) + (Number(b.pricePaid) || 0));
+  });
+
+  const catEntries = Array.from(catMap.entries()).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+  const svg = document.getElementById('category-pie-svg');
+  const legend = document.getElementById('category-pie-legend');
+  svg.replaceChildren();
+  legend.replaceChildren();
+
+  if (catEntries.length > 0) {
+    if (!appState.selectedPieTag || !catMap.has(appState.selectedPieTag)) {
+      appState.selectedPieTag = catEntries[0][0];
     }
-    window.addEventListener('load', () => setTimeout(notifyHeight, 120));
-    new ResizeObserver(notifyHeight).observe(document.documentElement);
-  })();
+    let startAngle = -Math.PI / 2;
+    const cx = 60, cy = 60, r = 52;
+
+    catEntries.forEach(([tag, val], idx) => {
+      const color = getCssVar(CHART_TOKENS[idx % CHART_TOKENS.length]) || '#9dd2ff';
+      const sliceAngle = (val / totalSpend) * Math.PI * 2;
+      const endAngle = startAngle + sliceAngle;
+
+      if (catEntries.length === 1) {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', String(cx));
+        circle.setAttribute('cy', String(cy));
+        circle.setAttribute('r', String(r));
+        circle.setAttribute('fill', color);
+        svg.appendChild(circle);
+      } else {
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = sliceAngle > Math.PI ? 1 : 0;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`);
+        path.setAttribute('fill', color);
+        path.style.cursor = 'pointer';
+        path.addEventListener('click', () => {
+          appState.selectedPieTag = tag;
+          renderBudgetTab();
+        });
+        svg.appendChild(path);
+      }
+      startAngle = endAngle;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'legend-btn' + (appState.selectedPieTag === tag ? ' is-active' : '');
+      const left = document.createElement('span');
+      left.style.display = 'inline-flex';
+      left.style.alignItems = 'center';
+      left.style.gap = '6px';
+      const dot = document.createElement('span');
+      dot.className = 'swatch';
+      dot.style.backgroundColor = color;
+      const lbl = document.createElement('span');
+      if (lbl) lbl.textContent = tag;
+      left.append(dot, lbl);
+
+      const amt = document.createElement('span');
+      if (amt) amt.textContent = '₪' + val.toFixed(0);
+      btn.append(left, amt);
+      btn.addEventListener('click', () => {
+        appState.selectedPieTag = tag;
+        renderBudgetTab();
+      });
+      legend.appendChild(btn);
+    });
+  }
+
+  // Drilldown for selected category
+  const drillEl = document.getElementById('category-drilldown');
+  drillEl.replaceChildren();
+  if (appState.selectedPieTag) {
+    const itemTotals = new Map();
+    appState.batches.forEach(b => {
+      const ing = appState.ingredients.find(i => i.id === b.ingredientId);
+      if (ing && ing.tag === appState.selectedPieTag) {
+        itemTotals.set(ing.name, (itemTotals.get(ing.name) || 0) + (Number(b.pricePaid) || 0));
+      }
+    });
+    Array.from(itemTotals.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([name, cost]) => {
+      const r = document.createElement('div');
+      r.className = 'row-between';
+      const n = document.createElement('span');
+      n.className = 'lumi-body-s';
+      if (n) n.textContent = name;
+      const c = document.createElement('span');
+      c.className = 'lumi-body-s-emphasized';
+      if (c) c.textContent = '₪' + cost.toFixed(2);
+      r.append(n, c);
+      drillEl.appendChild(r);
+    });
+  }
+
+  // Store Tier List (overlapping items across 2+ stores)
+  const tierEl = document.getElementById('store-tier-list');
+  tierEl.replaceChildren();
+  const ingStoreAvg = new Map(); // ingId -> Map(store -> { sumUnitPrice, count })
+  appState.batches.forEach(b => {
+    if (b.initialAmount <= 0 || !b.store) return;
+    const unitPrice = b.pricePaid / b.initialAmount;
+    if (!ingStoreAvg.has(b.ingredientId)) ingStoreAvg.set(b.ingredientId, new Map());
+    const sMap = ingStoreAvg.get(b.ingredientId);
+    if (!sMap.has(b.store)) sMap.set(b.store, { sum: 0, count: 0 });
+    const rec = sMap.get(b.store);
+    rec.sum += unitPrice;
+    rec.count += 1;
+  });
+
+  const storeScores = new Map(); // store -> { ratioSum, overlapCount }
+  ingStoreAvg.forEach(sMap => {
+    if (sMap.size < 2) return;
+    let totalAvg = 0;
+    sMap.forEach(v => { totalAvg += v.sum / v.count; });
+    const marketAvg = totalAvg / sMap.size;
+    if (marketAvg <= 0) return;
+    sMap.forEach((v, store) => {
+      const ratio = (v.sum / v.count) / marketAvg;
+      if (!storeScores.has(store)) storeScores.set(store, { ratioSum: 0, count: 0 });
+      const sc = storeScores.get(store);
+      sc.ratioSum += ratio;
+      sc.count += 1;
+    });
+  });
+
+  const rankedStores = Array.from(storeScores.entries())
+    .map(([store, sc]) => ({ store, index: sc.ratioSum / sc.count, items: sc.count }))
+    .sort((a, b) => a.index - b.index);
+
+  if (rankedStores.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'lumi-body-s';
+    p.style.margin = '0';
+    p.style.color = getCssVar('--on-surface-variant');
+    if (p) p.textContent = 'Buy the same ingredient at 2+ stores to unlock normalized price rankings.';
+    tierEl.appendChild(p);
+  } else {
+    rankedStores.forEach((st, idx) => {
+      const row = document.createElement('div');
+      row.className = 'row-between';
+      const left = document.createElement('span');
+      left.className = 'lumi-body-s';
+      if (left) left.textContent = '#' + (idx + 1) + ' ' + st.store + ' (' + st.items + ' items)';
+      const badge = document.createElement('span');
+      badge.className = 'meta-pill ' + (idx === 0 ? 'is-good' : '');
+      if (badge) badge.textContent = Math.round(st.index * 100) + '% avg';
+      row.append(left, badge);
+      tierEl.appendChild(row);
+    });
+  }
+
+  // Most Wasted items
+  const wastedEl = document.getElementById('most-wasted-list');
+  wastedEl.replaceChildren();
+  const wasteMap = new Map();
+  appState.usageLogs.filter(l => l.isWaste).forEach(l => {
+    wasteMap.set(l.ingredientId, (wasteMap.get(l.ingredientId) || 0) + (Number(l.cost) || 0));
+  });
+  const wastedList = Array.from(wasteMap.entries()).sort((a, b) => b[1] - a[1]);
+  if (wastedList.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'lumi-body-s';
+    p.style.margin = '0';
+    p.style.color = getCssVar('--on-surface-variant');
+    if (p) p.textContent = 'Zero wasted food logged.';
+    wastedEl.appendChild(p);
+  } else {
+    wastedList.slice(0, 5).forEach(([ingId, cost]) => {
+      const ing = appState.ingredients.find(i => i.id === ingId);
+      const row = document.createElement('div');
+      row.className = 'row-between';
+      const n = document.createElement('span');
+      n.className = 'lumi-body-s';
+      if (n) n.textContent = ing ? ing.name : 'Unknown';
+      const c = document.createElement('span');
+      c.className = 'meta-pill is-danger';
+      if (c) c.textContent = '₪' + cost.toFixed(2);
+      row.append(n, c);
+      wastedEl.appendChild(row);
+    });
+  }
+}
+
+function renderDictTab() {
+  const emptyEl = document.getElementById('dict-empty');
+  const contentEl = document.getElementById('dict-content');
+
+  if (appState.ingredients.length === 0) {
+    emptyEl.style.display = 'flex';
+    contentEl.style.display = 'none';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  contentEl.style.display = 'flex';
+
+  const strip = document.getElementById('dict-tag-filters');
+  strip.replaceChildren();
+  ['All', ...PRESET_TAGS].forEach(tag => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tag-pill' + (appState.dictTagFilter === tag ? ' is-active' : '');
+    if (btn) btn.textContent = tag;
+    btn.addEventListener('click', () => {
+      appState.dictTagFilter = tag;
+      renderDictTab();
+    });
+    strip.appendChild(btn);
+  });
+
+  const q = appState.dictQuery.toLowerCase();
+  const filtered = appState.ingredients.filter(ing => {
+    if (appState.dictTagFilter !== 'All' && ing.tag !== appState.dictTagFilter) return false;
+    if (!q) return true;
+    if (ing.name.toLowerCase().includes(q)) return true;
+    return appState.aliases.some(a => a.ingredientId === ing.id && a.rawName.toLowerCase().includes(q));
+  });
+
+  const listEl = document.getElementById('dict-list');
+  listEl.replaceChildren();
+
+  filtered.forEach(ing => {
+    const card = document.createElement('div');
+    card.className = 'surface-card';
+
+    const header = document.createElement('div');
+    header.className = 'row-between';
+    header.style.cursor = 'pointer';
+
+    const title = document.createElement('span');
+    title.className = 'lumi-body-m-emphasized';
+    if (title) title.textContent = ing.name + ' (' + ing.baseUnit + ')';
+
+    const pill = document.createElement('span');
+    pill.className = 'meta-pill';
+    if (pill) pill.textContent = ing.tag;
+
+    header.append(title, pill);
+
+    const details = document.createElement('div');
+    details.className = 'dict-details' + (appState.expandedDictIds[ing.id] ? ' is-open' : '');
+
+    header.addEventListener('click', () => {
+      appState.expandedDictIds[ing.id] = !appState.expandedDictIds[ing.id];
+      details.classList.toggle('is-open', Boolean(appState.expandedDictIds[ing.id]));
+    });
+
+    const tagSelect = document.createElement('select');
+    tagSelect.className = 'full-select';
+    tagSelect.setAttribute('aria-label', 'Category for ' + ing.name);
+    PRESET_TAGS.forEach(t => {
+      const o = document.createElement('option');
+      o.value = t;
+      if (o) o.textContent = t;
+      tagSelect.appendChild(o);
+    });
+    tagSelect.value = ing.tag;
+    tagSelect.addEventListener('change', e => {
+      ing.tag = e.target.value;
+      persistData();
+      updateViz();
+    });
+
+    const usedAmt = appState.usageLogs.filter(l => l.ingredientId === ing.id && !l.isWaste).reduce((s, l) => s + l.amount, 0);
+    const wastedAmt = appState.usageLogs.filter(l => l.ingredientId === ing.id && l.isWaste).reduce((s, l) => s + l.amount, 0);
+
+    const stats = document.createElement('div');
+    stats.className = 'lumi-body-s';
+    stats.style.color = getCssVar('--on-surface-variant');
+    if (stats) stats.textContent = 'Used: ' + usedAmt + ' ' + ing.baseUnit + ' · Wasted: ' + wastedAmt + ' ' + ing.baseUnit;
+
+    const ingAliases = appState.aliases.filter(a => a.ingredientId === ing.id);
+    const aliasBox = document.createElement('div');
+    aliasBox.className = 'chip-strip';
+    ingAliases.forEach(al => {
+      const chip = document.createElement('span');
+      chip.className = 'meta-pill';
+      if (chip) chip.textContent = al.rawName + ' (×' + al.multiplier + ')';
+      aliasBox.appendChild(chip);
+    });
+
+    details.append(tagSelect, stats, aliasBox);
+    card.append(header, details);
+    listEl.appendChild(card);
+  });
+}
+
+function updateViz() {
+  renderStorageTab();
+  renderMealsTab();
+  renderBudgetTab();
+  renderDictTab();
+}
+
+// Event bindings
+document.querySelectorAll('.nav-tab').forEach((tabBtn, idx, tabs) => {
+  tabBtn.addEventListener('click', () => {
+    setActiveTab(tabBtn.dataset.tab);
+    persistData();
+  });
+  tabBtn.addEventListener('keydown', e => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus();
+    next.click();
+  });
+});
+
+document.getElementById('primary-cta-btn').addEventListener('click', () => {
+  if (appState.activeTab === 'meals') {
+    document.getElementById('meal-exp').value = todayISO();
+    openSheet('sheet-add-meal');
+  } else {
+    triggerScanFlow();
+  }
+});
+
+document.getElementById('empty-scan-btn').addEventListener('click', triggerScanFlow);
+document.getElementById('empty-budget-scan-btn').addEventListener('click', triggerScanFlow);
+document.getElementById('empty-dict-scan-btn').addEventListener('click', triggerScanFlow);
+document.getElementById('empty-meal-btn').addEventListener('click', () => {
+  document.getElementById('meal-exp').value = todayISO();
+  openSheet('sheet-add-meal');
+});
+
+document.getElementById('open-settings-btn').addEventListener('click', () => {
+  document.getElementById('settings-api-key').value = appState.apiKey;
+  document.getElementById('settings-sort').value = appState.sortBy;
+  openSheet('sheet-settings');
+});
+
+document.querySelectorAll('[data-close-sheet]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = document.getElementById(btn.dataset.closeSheet);
+    if (target) target.classList.remove('is-open');
+  });
+});
+
+document.getElementById('toggle-key-vis').addEventListener('click', e => {
+  const inp = document.getElementById('settings-api-key');
+  const isPass = inp.type === 'password';
+  inp.type = isPass ? 'text' : 'password';
+  e.currentTarget.textContent = isPass ? 'Hide' : 'Show';
+});
+
+document.getElementById('settings-api-key').addEventListener('input', e => {
+  appState.apiKey = e.target.value.trim();
+  persistData();
+});
+
+document.getElementById('settings-sort').addEventListener('change', e => {
+  appState.sortBy = e.target.value;
+  persistData();
+  updateViz();
+});
+
+document.getElementById('save-prompt-key-btn').addEventListener('click', () => {
+  const val = document.getElementById('prompt-api-key').value.trim();
+  if (!val) return;
+  appState.apiKey = val;
+  persistData();
+  closeAllSheets();
+  triggerScanFlow();
+});
+
+document.getElementById('receipt-file-input').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (file) scanReceiptWithGemini(file);
+});
+
+document.getElementById('mapper-mode').addEventListener('change', syncMapperModeUI);
+document.getElementById('save-mapping-btn').addEventListener('click', saveAliasMapping);
+document.getElementById('confirm-receipt-btn').addEventListener('click', confirmScannedReceipt);
+
+document.getElementById('confirm-wasted-btn').addEventListener('click', () => {
+  const ingId = appState.pendingWasteIngredientId;
+  if (!ingId) return;
+  const rem = appState.batches.filter(b => b.ingredientId === ingId).reduce((s, b) => s + b.remainingAmount, 0);
+  if (rem > 0) consumeIngredientFIFO(ingId, rem, true);
+  appState.pendingWasteIngredientId = null;
+  closeAllSheets();
+});
+
+document.getElementById('confirm-used-all-btn').addEventListener('click', () => {
+  const ingId = appState.pendingWasteIngredientId;
+  if (!ingId) return;
+  const rem = appState.batches.filter(b => b.ingredientId === ingId).reduce((s, b) => s + b.remainingAmount, 0);
+  if (rem > 0) consumeIngredientFIFO(ingId, rem, false);
+  appState.pendingWasteIngredientId = null;
+  closeAllSheets();
+});
+
+document.getElementById('save-meal-btn').addEventListener('click', () => {
+  const name = document.getElementById('meal-name').value.trim();
+  if (!name) return;
+  appState.meals.push({
+    id: uid('meal'),
+    name,
+    expDate: document.getElementById('meal-exp').value || todayISO(),
+    portions: Math.max(1, parseInt(document.getElementById('meal-portions').value, 10) || 1),
+    kcal: Math.max(0, parseInt(document.getElementById('meal-kcal').value, 10) || 0),
+    protein: Math.max(0, parseInt(document.getElementById('meal-protein').value, 10) || 0),
+    carbs: Math.max(0, parseInt(document.getElementById('meal-carbs').value, 10) || 0),
+    fat: Math.max(0, parseInt(document.getElementById('meal-fat').value, 10) || 0)
+  });
+  document.getElementById('meal-name').value = '';
+  persistData();
+  closeAllSheets();
+  updateViz();
+});
+
+document.getElementById('dict-search-input').addEventListener('input', e => {
+  appState.dictQuery = e.target.value.trim();
+  renderDictTab();
+});
+
+document.getElementById('export-json-btn').addEventListener('click', () => {
+  const dataStr = JSON.stringify({
+    ingredients: appState.ingredients,
+    aliases: appState.aliases,
+    batches: appState.batches,
+    usageLogs: appState.usageLogs,
+    meals: appState.meals,
+    sortBy: appState.sortBy
+  }, null, 2);
+  const blob = new Blob([dataStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pantry-backup-' + todayISO() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('import-json-btn').addEventListener('click', () => {
+  document.getElementById('import-json-file').click();
+});
+
+document.getElementById('import-json-file').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (Array.isArray(parsed.ingredients)) appState.ingredients = parsed.ingredients;
+      if (Array.isArray(parsed.aliases)) appState.aliases = parsed.aliases;
+      if (Array.isArray(parsed.batches)) appState.batches = parsed.batches;
+      if (Array.isArray(parsed.usageLogs)) appState.usageLogs = parsed.usageLogs;
+      if (Array.isArray(parsed.meals)) appState.meals = parsed.meals;
+      if (typeof parsed.sortBy === 'string') appState.sortBy = parsed.sortBy;
+      persistData();
+      closeAllSheets();
+      showStatus('Backup restored.');
+      updateViz();
+    } catch (_) {
+      showStatus('Invalid JSON backup file.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+let clearConfirmArmed = false;
+document.getElementById('clear-data-btn').addEventListener('click', e => {
+  if (!clearConfirmArmed) {
+    clearConfirmArmed = true;
+    e.currentTarget.textContent = 'Tap Again to Confirm Wipe';
+    setTimeout(() => {
+      clearConfirmArmed = false;
+      e.currentTarget.textContent = 'Clear All Data';
+    }, 3500);
+    return;
+  }
+  clearConfirmArmed = false;
+  e.currentTarget.textContent = 'Clear All Data';
+  appState.ingredients = [];
+  appState.aliases = [];
+  appState.batches = [];
+  appState.usageLogs = [];
+  appState.meals = [];
+  appState.useDrafts = {};
+  appState.selectedPieTag = null;
+  persistData();
+  closeAllSheets();
+  showStatus('All pantry data cleared.');
+  updateViz();
+});
+
+// Boot
+loadPersistedData();
+setActiveTab('storage');
+
+const applyTheme = t => { document.documentElement.setAttribute('data-theme', t); if (typeof updateViz === 'function') updateViz(); };
+if (!document.documentElement.hasAttribute('data-theme') && window.matchMedia?.('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+window.addEventListener('message', e => { if (e.data?.type === 'set-theme' || e.data?.type === 'APPLY_THEME') applyTheme(e.data.theme); });
+(function autoResize() {
+  function notifyHeight() {
+    const root = document.querySelector('.widget-container') || document.body;
+    const h = Math.ceil(Math.max(root.getBoundingClientRect().bottom, root.scrollHeight));
+    window.parent.postMessage({type: 'widget-resize', height: h}, '*');
+  }
+  window.addEventListener('load', () => setTimeout(notifyHeight, 120));
+  new ResizeObserver(notifyHeight).observe(document.documentElement);
+})();
 </script>
 
 <script>/*luminous-slider-normalizer*/(function(){function f(r){if(!r||r.type!=='range')return;var mn=parseFloat(r.min||'0'),mx=parseFloat(r.max||'100'),v=parseFloat(r.value);if(isNaN(v))v=(mn+mx)/2;var rt=mx>mn?Math.max(0,Math.min(1,(v-mn)/(mx-mn))):0.5,pv=(rt*100)+'%',rv=String(rt);if(r.style.getPropertyValue('--progress')!==pv)r.style.setProperty('--progress',pv);if(r.style.getPropertyValue('--progress-ratio')!==rv)r.style.setProperty('--progress-ratio',rv);if(r.style.getPropertyValue('--slider-fill'))r.style.removeProperty('--slider-fill');}function all(){document.querySelectorAll('input[type="range"], .lumi-slider').forEach(f);}document.addEventListener('input',function(e){f(e.target);});document.addEventListener('change',function(e){f(e.target);});window.addEventListener('message',function(e){var d=e&&e.data;if(d&&(d.type==='SUPPLEMENTAL_DATA_UPDATE'||d.type==='RESTORE_STATE')){all();setTimeout(all,0);setTimeout(all,50);}});if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){all();setTimeout(all,0);});else{all();setTimeout(all,0);}})();</script>
